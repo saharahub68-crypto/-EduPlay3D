@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر الدماغ والجهاز العصبي</title>
+<link rel="icon" href="../assets/logo.svg">
+<script src="../assets/eduplay.js" data-page="brain" data-legacy></script>
+<script src="i18n/brain.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: curious, warm, a science club for 12-15 year olds
+   IDEA: a brain specimen under a dark plum lamp; every lobe glows in its own colour when it works
+   PICTURE: a procedural 3D brain with gyri, lobes, cerebellum, stem and inner parts; then a live neuron
+   COLOUR and TYPE: plum stage, lilac paper, one colour per lobe, synapse yellow for signals; Lalezar + Readex Pro
+   LAYOUT: brain stage + info panel, neuron and reflex paths, quiz, summary */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f1fa,#13101c);--ink:light-dark(#1c1630,#efeaf8);--muted:light-dark(#5d5675,#a9a2bd);
+--card:light-dark(#ffffff,#1d1829);--line:light-dark(#e1dcef,#2f2842);--soft:light-dark(#ebe7f7,#241e33);
+--plum:#221838;--plum2:#3a2a5e;--sun:#ffc93c;--pink:#ef7f9d;--accent:light-dark(#4f3fd1,#a99bff);
+--ok:light-dark(#11804f,#4fd394);--okS:light-dark(#e2f6ec,#16302a);--bad:light-dark(#d1342f,#ff7a70);--badS:light-dark(#fde8e6,#3a1d1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Lalezar,"Readex Pro",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,56px)}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:6px}
+h3{font-size:19px;margin:0 0 4px;line-height:1.3}
+p{margin:.35em 0}
+.band{padding:clamp(26px,4.4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+.lead{color:var(--muted);max-width:66ch;font-size:17px}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:auto;padding:8px max(5vw,16px);overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:500;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--soft)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{min-height:46px;border:0;border-radius:14px;padding:10px 18px;font-weight:600;font-size:16px;background:var(--accent);color:light-dark(#fff,#140f22)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{border-color:var(--accent);background:var(--soft);font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+/* hero lab */
+.lab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:20px}
+.stage{position:relative;min-height:520px;border-radius:26px;overflow:hidden;background:radial-gradient(90% 80% at 50% 35%,var(--plum2),var(--plum) 70%);touch-action:pan-y;cursor:grab}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .tools{position:absolute;top:12px;inset-inline:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;pointer-events:none}
+.stage .tools .row{pointer-events:auto}
+.sbtn{min-height:40px;border:1px solid rgba(255,255,255,.22);background:rgba(20,14,36,.55);color:#fff;border-radius:999px;padding:6px 13px;font-size:14px;backdrop-filter:blur(6px)}
+.sbtn[aria-pressed=true]{background:#fff;color:#221838;font-weight:600}
+.tag{position:absolute;transform:translate(50%,-130%);background:#fff;color:#1c1630;border-radius:12px;padding:5px 11px;font-weight:600;font-size:15px;pointer-events:none;white-space:nowrap;box-shadow:0 8px 20px -8px #000;display:none}
+.tag::after{content:"";position:absolute;bottom:-6px;right:50%;width:12px;height:12px;background:#fff;transform:translateX(50%) rotate(45deg)}
+.hint{position:absolute;bottom:12px;inset-inline:12px;color:rgba(255,255,255,.75);font-size:14px;text-align:center;pointer-events:none}
+.nogl{position:absolute;inset:0;display:none;place-items:center;color:#fff;padding:20px;text-align:center}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.info{border-radius:18px;padding:16px;background:var(--soft);border-inline-start:6px solid var(--c,var(--accent));min-height:210px}
+.info .name{font:400 30px/1.1 Lalezar,sans-serif;color:var(--c,var(--ink))}
+.info dl{margin:8px 0 0;display:grid;gap:6px}
+.info dt{font-size:13px;color:var(--muted);font-weight:600}
+.info dd{margin:0}
+.parts{display:flex;flex-wrap:wrap;gap:6px}
+.parts .chip{min-height:38px;padding:5px 11px;font-size:14px}
+.lbl{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.note{font-size:14px;color:var(--muted)}
+/* neuron */
+.svgbox{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px;margin-top:14px}
+.svgbox svg{width:100%;height:auto;display:block}
+.ctrl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:12px}
+input[type=range]{width:min(320px,100%);accent-color:var(--accent);height:30px}
+.msg{min-height:1.6em;font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding:0;list-style:none}
+.steps li{padding:6px 12px;border-radius:999px;background:var(--soft);font-size:14px;transition:background .2s,color .2s}
+.steps li.on{background:var(--sun);color:#221838;font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+/* stations */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.station{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:clamp(16px,3vw,28px)}
+.react{min-height:240px;border-radius:20px;display:grid;place-items:center;text-align:center;font:400 clamp(26px,4vw,38px)/1.2 Lalezar,sans-serif;user-select:none;cursor:pointer;padding:20px;background:var(--soft);color:var(--ink);transition:background .1s}
+.react.wait{background:#d1342f;color:#fff}.react.go{background:#18a35f;color:#fff}.react.early{background:#ffc93c;color:#221838}
+.bars{display:grid;gap:6px;margin-top:14px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5em;gap:8px;align-items:center;font-size:14px}
+.bar .t{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.bar .t div{height:100%;border-radius:7px;background:var(--accent)}
+.bar output{text-align:left;font-weight:600;white-space:nowrap}
+.big{font:400 clamp(60px,10vw,96px)/1 Lalezar,sans-serif;text-align:center;min-height:120px;display:grid;place-items:center;letter-spacing:.08em}
+.field{font:inherit;font-size:22px;min-height:52px;padding:6px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:min(260px,100%);text-align:center;letter-spacing:.15em}
+.word{font:400 clamp(54px,9vw,84px)/1 Lalezar,sans-serif;text-align:center;min-height:130px;display:grid;place-items:center}
+.cbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cbtns button{min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}
+.result{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--soft)}
+.card-res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.cr{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.cr b{display:block;font:400 30px/1.1 Lalezar,sans-serif;color:var(--accent)}
+.cr span{font-size:14px;color:var(--muted)}
+/* quiz */
+.prog{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:6px 0 16px}.prog div{height:100%;background:var(--accent);transition:width .3s}
+.qq{font-weight:600;font-size:clamp(19px,2.4vw,22px);margin-bottom:14px}
+.qas{display:grid;gap:10px}
+.qa{min-height:52px;text-align:start;border:1.5px solid var(--line);background:transparent;border-radius:14px;padding:10px 14px;font-size:17px}
+.qa:hover:not(:disabled){border-color:var(--accent)}
+.qa.ok{border-color:var(--ok);background:var(--okS);color:var(--ok);font-weight:600}
+.qa.no{border-color:var(--bad);background:var(--badS);color:var(--bad)}
+.expl{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--soft)}
+.final{text-align:center;padding:16px 0}.final b{font:400 clamp(56px,9vw,84px)/1 Lalezar,sans-serif;color:var(--accent);display:block}
+/* summary */
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden}
+th,td{padding:12px 14px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+.care{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:16px}
+.care div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+footer{color:var(--muted);font-size:14px;padding-bottom:110px!important}
+@media(max-width:900px){.lab,.two{grid-template-columns:minmax(0,1fr)}.stage{min-height:420px}.card-res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.stage{min-height:470px}.sbtn{min-height:36px;padding:4px 10px;font-size:13px}.svgbox{overflow-x:auto}.svgbox svg{min-width:640px}.tag{font-size:13px}.cbtns{grid-template-columns:repeat(2,minmax(0,1fr))}
+ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted);font-size:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.l3-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}.l3-lab{position:absolute;transform:translate(-50%,-125%);background:#ffffffee;color:#1B1550;border-radius:10px;padding:3px 10px;font:600 13px/1.3 "Readex Pro",system-ui,sans-serif;white-space:nowrap;box-shadow:0 6px 16px -8px #0009}.l3-lab.hot{background:#FF7A30;color:#fff}
+</style>
+</head>
+<body>
+<nav aria-label="أقسام المختبر"><div class="scroll">
+<a href="#brain">الدماغ 3D</a><a href="#neuron">العصبون</a><a href="#reflex">الفعل الإرادي والمنعكس</a><a href="#quiz">اختبر معلوماتك</a><a href="#summary">الملخص</a>
+</div></nav>
+
+<header class="band" id="brain"><div class="wrap">
+<h1>مختبر الدماغ والجهاز العصبي</h1>
+<p class="lead">أدِر الدماغ بإصبعك، واضغط على أي جزء لتعرف وظيفته. اختر نشاطًا من حياتك اليومية لترى المناطق التي تعمل عندما تقوم به.</p>
+<section class="lab">
+ <div class="stage" id="stage">
+  <div class="nogl" id="nogl">تعذّر تحميل العرض ثلاثي الأبعاد. يمكنك استعمال قائمة الأجزاء بجانبه.</div>
+  <div class="tools">
+   <div class="row" role="group" aria-label="طريقة العرض">
+    <button class="sbtn" id="mLobes" aria-pressed="true">ألوان الفصوص</button>
+    <button class="sbtn" id="mNat" aria-pressed="false">لون طبيعي</button>
+    <button class="sbtn" id="mIn" aria-pressed="false">رؤية الداخل</button>
+    <button class="sbtn" id="mSplit" aria-pressed="false">فصل النصفين</button>
+   </div>
+   <div class="row" role="group" aria-label="زاوية الرؤية">
+    <button class="sbtn" data-v="side">جانب</button><button class="sbtn" data-v="top">أعلى</button><button class="sbtn" data-v="back">خلف</button><button class="sbtn" data-v="front">أمام</button>
+    <button class="sbtn" id="zIn" aria-label="تكبير">+</button><button class="sbtn" id="zOut" aria-label="تصغير">−</button>
+   </div>
+  </div>
+  <div class="tag" id="tag"></div>
+  <div class="hint" id="hint">اسحب لتدوير الدماغ، واضغط على جزء لمعرفة وظيفته</div>
+ </div>
+ <div class="panel">
+  <div class="info" id="info"></div>
+  <div><div class="lbl">ماذا يعمل في دماغي عندما...</div><div class="parts" id="acts"></div></div>
+  <div><div class="lbl">كل الأجزاء</div><div class="parts" id="plist"></div></div>
+ </div>
+</section>
+</div></header>
+
+<section class="band" id="neuron" style="padding-top:0"><div class="wrap">
+ <h2>العصبون: كيف تنتقل الرسالة العصبية؟</h2>
+ <p class="lead">في دماغك نحو 86 مليار عصبون. يستقبل كل عصبون الرسائل بتغصّناته، وينقلها كنبضة كهربائية عبر محواره، ثم يمررها إلى العصبون التالي بمواد كيميائية عند المشبك.</p>
+ <div class="svgbox">
+ <svg viewBox="0 0 1000 300" id="nsvg" role="img" aria-label="رسم عصبون ينقل رسالة إلى عصبون آخر">
+  <g stroke="#ef7f9d" stroke-width="7" stroke-linecap="round" fill="none">
+   <path d="M150 120 L95 70 L60 75 M95 70 L90 35"/><path d="M135 185 L80 230 L45 225 M80 230 L85 268"/><path d="M125 150 L60 150 L30 130 M60 150 L28 170"/><path d="M165 105 L170 50 L145 25 M170 50 L200 30"/><path d="M170 195 L180 255 L210 272"/>
+  </g>
+  <path d="M200 150 L760 150" stroke="#ef7f9d" stroke-width="10" stroke-linecap="round"/>
+  <g id="myelin" fill="#f7e9c8" stroke="#d6b66b" stroke-width="2">
+   <rect x="250" y="134" width="66" height="32" rx="14"/><rect x="330" y="134" width="66" height="32" rx="14"/><rect x="410" y="134" width="66" height="32" rx="14"/><rect x="490" y="134" width="66" height="32" rx="14"/><rect x="570" y="134" width="66" height="32" rx="14"/><rect x="650" y="134" width="66" height="32" rx="14"/>
+  </g>
+  <g stroke="#ef7f9d" stroke-width="7" stroke-linecap="round" fill="none"><path d="M760 150 L820 100"/><path d="M760 150 L828 150"/><path d="M760 150 L820 200"/></g>
+  <g fill="#ef7f9d"><circle cx="826" cy="96" r="12"/><circle cx="836" cy="150" r="13"/><circle cx="826" cy="204" r="12"/></g>
+  <circle cx="160" cy="150" r="46" fill="#ef7f9d"/><circle cx="160" cy="150" r="17" fill="#9b3a63"/>
+  <g id="next"><path d="M872 150 L920 150 M872 118 L915 135 M872 182 L915 165" stroke="#8ea2ff" stroke-width="7" stroke-linecap="round"/><circle cx="955" cy="150" r="38" fill="#8ea2ff"/><circle cx="955" cy="150" r="14" fill="#3d4ea8"/></g>
+  <g id="nts"></g>
+  <circle id="soGlow" cx="160" cy="150" r="46" fill="none" stroke="#ffc93c" stroke-width="6" opacity="0"/>
+  <circle id="pulse" cx="200" cy="150" r="13" fill="#ffc93c" opacity="0"/>
+  <g font-family="Readex Pro, sans-serif" font-size="17" fill="currentColor" style="color:var(--ink)" text-anchor="middle">
+   <text x="160" y="222" dy="70" font-weight="600">جسم الخلية</text><text x="70" y="20" font-weight="600">التغصّنات</text>
+   <text x="480" y="105" font-weight="600" id="axLbl">المحوار مع غمد النخاعين</text><text x="836" y="250" font-weight="600">المشبك</text><text x="950" y="222" font-weight="600">العصبون التالي</text>
+  </g>
+ </svg>
+ </div>
+ <div class="ctrl">
+  <label for="stim"><b>قوة التنبيه:</b> <output id="stimV">60</output>%</label>
+  <input type="range" id="stim" min="0" max="100" value="60">
+  <button class="btn" id="fire">حفّز العصبون</button>
+  <button class="chip" id="myel" aria-pressed="true">غمد النخاعين: موجود</button>
+ </div>
+ <p class="msg" id="nmsg" aria-live="polite">اختر قوة التنبيه ثم اضغط «حفّز العصبون».</p>
+ <p class="note">جرّب تنبيهًا ضعيفًا أقل من 30%، ثم تنبيهًا قويًا. وأزل غمد النخاعين لترى كيف تبطؤ الرسالة.</p>
+</div></section>
+
+<section class="band" id="reflex" style="padding-top:0"><div class="wrap">
+ <h2>الفعل الإرادي والفعل المنعكس</h2>
+ <p class="lead">بعض الحركات تقررها بنفسك، فتمر الرسالة عبر الدماغ. وبعضها يحدث تلقائيًا لحمايتك، فيرد النخاع الشوكي مباشرة دون انتظار الدماغ. اختر موقفًا وتابع مسار الرسالة.</p>
+ <div class="row" id="scen" style="margin-top:12px"></div>
+ <div class="svgbox">
+ <svg viewBox="0 0 1000 380" role="img" aria-label="مسار الرسالة من المستقبل إلى العضلة">
+  <ellipse id="rBrain" cx="500" cy="72" rx="120" ry="58" fill="#ef7f9d"/>
+  <path d="M420 48 q27 -24 54 0 q26 -24 52 0 q27 -24 54 0" stroke="#c05478" stroke-width="5" fill="none"/>
+  <rect id="rCord" x="468" y="138" width="64" height="210" rx="32" fill="#cdbff5"/>
+  <circle id="rRec" cx="110" cy="300" r="38" fill="#ffd9a8" stroke="#d99a5b" stroke-width="3"/>
+  <ellipse id="rMus" cx="890" cy="300" rx="70" ry="34" fill="#f08a6c" stroke="#b9533a" stroke-width="3"/>
+  <g fill="none" stroke-linecap="round" stroke-width="7">
+   <path id="pSens" d="M148 300 C300 300 380 262 488 250" stroke="#4f74ff"/>
+   <path id="pUp" d="M488 250 L488 128" stroke="#4f74ff" stroke-dasharray="3 0"/>
+   <path id="pDown" d="M512 128 L512 256" stroke="#23b58a"/>
+   <path id="pInt" d="M488 250 C496 262 504 262 512 256" stroke="#ffc93c"/>
+   <path id="pMot" d="M512 256 C620 270 700 300 820 300" stroke="#23b58a"/>
+  </g>
+  <circle id="rPulse" r="12" fill="#ffc93c" opacity="0"/>
+  <g font-family="Readex Pro, sans-serif" font-size="17" font-weight="600" fill="currentColor" style="color:var(--ink)" text-anchor="middle">
+   <text x="500" y="78" fill="#3a1427">الدماغ</text><text x="590" y="200">النخاع الشوكي</text>
+   <text x="110" y="362">مستقبِل حسّي</text><text x="890" y="362">عضلة</text>
+   <text x="300" y="250" fill="#4f74ff">عصب حسّي</text><text x="690" y="250" fill="#18a35f">عصب حركي</text>
+  </g>
+ </svg>
+ </div>
+ <ol class="steps" id="rsteps"></ol>
+ <p class="msg" id="rmsg" aria-live="polite"></p>
+</div></section>
+
+<section class="band" id="quiz" style="padding-top:0"><div class="wrap">
+ <h2>اختبر معلوماتك</h2>
+ <div class="station" id="qbox"></div>
+</div></section>
+
+<section class="band" id="summary" style="padding-top:0"><div class="wrap">
+ <h2>ملخص الدرس</h2>
+ <table class="stack"><thead><tr><th>الجزء</th><th>مكانه</th><th>وظيفته الرئيسية</th></tr></thead><tbody id="sumT"></tbody></table>
+ <p class="note" style="margin-top:10px">تبسيط مدرسي: في الحقيقة تعمل مناطق كثيرة من الدماغ معًا في كل نشاط.</p>
+ <h3 style="margin-top:22px">كيف تعتني بدماغك؟</h3>
+ <div class="care">
+  <div><h3>النوم الكافي</h3><p>يحتاج المراهق من 8 إلى 10 ساعات. أثناء النوم يثبّت الدماغ ما تعلمته في يومك.</p></div>
+  <div><h3>الحركة والرياضة</h3><p>تزيد تدفق الدم والأكسجين إلى الدماغ وتحسّن المزاج والتركيز.</p></div>
+  <div><h3>الخوذة والحزام</h3><p>الجمجمة تحمي الدماغ، لكن الصدمات القوية خطيرة. البس الخوذة على الدراجة.</p></div>
+  <div><h3>الماء والغذاء المتوازن</h3><p>يستهلك الدماغ نحو 20% من طاقة جسمك مع أن وزنه حوالي 1.4 كلغ فقط.</p></div>
+ </div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">مختبر تعليمي للمستوى الإعدادي. الدماغ ثلاثي الأبعاد نموذج تشريحي حقيقي من قاعدة BodyParts3D ‏© The Database Center for Life Science (رخصة CC BY 4.0)، مبسّط للمتصفح، والجسم الثفني أعيد بناؤه تقريبيًا.</div></footer>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="../assets/vendor/three.min.js"></script>
+<script src="../assets/vendor/three-addons.js"></script>
+<script src="../assets/lab3d.js"></script>
+<script src="../assets/models/brain.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const TL=(a,f,e)=>window.EP?EP.L([a,f,e]):a;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- data ---------- */
+const P={
+ frontal:{n:'الفص الجبهي',c:'#4f74ff',w:'مقدمة الدماغ، خلف الجبهة',f:'التفكير والتخطيط واتخاذ القرار، والتحكم في الحركات الإرادية، وإنتاج الكلام.',ex:'عندما تخطط ليومك أو تقرر ماذا تقول لصديقك.',fact:'آخر جزء يكتمل نموه في الدماغ، ويستمر نموه حتى سن 25 تقريبًا.'},
+ parietal:{n:'الفص الجداري',c:'#ffc93c',w:'أعلى الدماغ ووسطه',f:'الإحساس باللمس والحرارة والألم، ومعرفة مكان أجزاء جسمك في الفضاء.',ex:'عندما تعرف أن الماء ساخن، أو تلمس أنفك وعيناك مغمضتان.',fact:'كل منطقة من الجسم لها مكان خاص فيه، واليدان والشفتان تحتلان مساحة كبيرة.'},
+ temporal:{n:'الفص الصدغي',c:'#23b58a',w:'جانبا الدماغ، فوق الأذنين',f:'السمع وفهم الكلام والذاكرة والتعرف على الوجوه.',ex:'عندما تفهم ما يقوله الأستاذ أو تتعرف على صوت أمك.',fact:'فيه منطقة تساعدك على فهم معاني الكلمات.'},
+ occipital:{n:'الفص القفوي',c:'#ff7a4f',w:'مؤخرة الدماغ',f:'الرؤية: يحوّل ما تلتقطه العينان إلى صور وألوان وحركة.',ex:'عندما تقرأ هذه الجملة أو تميّز الألوان.',fact:'مع أنه في مؤخرة الرأس، فهو المسؤول عن الرؤية.'},
+ cerebellum:{n:'المخيخ',c:'#a26bff',w:'أسفل مؤخرة الدماغ',f:'التوازن وتنسيق الحركات ودقتها، وتعلّم المهارات الحركية.',ex:'عندما تركب الدراجة أو تمشي دون أن تسقط.',fact:'حجمه صغير، لكنه يحتوي على أكثر من نصف عصبونات الدماغ.'},
+ brainstem:{n:'جذع الدماغ',c:'#9b96b8',w:'أسفل الدماغ، يتصل بالنخاع الشوكي',f:'الوظائف الحيوية التلقائية: التنفس ونبض القلب والبلع واليقظة والنوم.',ex:'يجعلك تتنفس وأنت نائم دون أن تفكر في ذلك.',fact:'يمر عبره كل اتصال بين الدماغ والجسم.'},
+ callosum:{n:'الجسم الثفني',c:'#f4ead8',w:'في العمق، بين نصفي الدماغ',f:'جسر من ملايين الألياف يربط النصف الأيمن بالنصف الأيسر لكي يعملا معًا.',ex:'عندما تمسك ورقة بيد وتكتب بالأخرى.',fact:'النصف الأيسر يتحكم غالبًا في الجهة اليمنى من الجسم، والعكس.'},
+ thalamus:{n:'المهاد',c:'#ff5fa2',w:'في وسط الدماغ',f:'محطة توجيه: يستقبل معلومات الحواس ويرسلها إلى المنطقة المناسبة من القشرة.',ex:'يوجّه ما تراه إلى الفص القفوي وما تسمعه إلى الفص الصدغي.',fact:'كل الحواس تمر عبره تقريبًا، ما عدا حاسة الشم.'},
+ hypothalamus:{n:'تحت المهاد',c:'#ff9f1c',w:'تحت المهاد، في قاعدة الدماغ',f:'ينظّم الجوع والعطش وحرارة الجسم، ويتحكم في الهرمونات.',ex:'هو الذي يجعلك تشعر بالعطش بعد الجري.',fact:'حجمه مثل حبة لوز، لكنه يتحكم في توازن الجسم كله.'},
+ hippocampus:{n:'الحُصين',c:'#00b8d9',w:'داخل الفص الصدغي',f:'يحوّل ما تعيشه وتتعلمه إلى ذكريات جديدة.',ex:'عندما تتذكر ما فعلته في عطلة الأمس.',fact:'اسمه يعني «حصان البحر» لأن شكله يشبهه.'},
+ amygdala:{n:'اللوزة',c:'#e5383b',w:'داخل الفص الصدغي، أمام الحُصين',f:'تكشف الخطر وتطلق الخوف والانفعالات القوية.',ex:'عندما تقفز من مكانك فجأة لصوت قوي.',fact:'تتفاعل مع الخطر حتى قبل أن تعي أنت ما حدث.'}
+};
+const ORDER=['frontal','parietal','temporal','occipital','cerebellum','brainstem','callosum','thalamus','hypothalamus','hippocampus','amygdala'];
+const INNER=new Set(['callosum','thalamus','hypothalamus','hippocampus','amygdala']);
+const ACTS=[
+ {t:'أقرأ قصة',p:['occipital','temporal','frontal'],d:'الفص القفوي يرى الحروف، والصدغي يفهم الكلمات، والجبهي يتابع الأحداث.'},
+ {t:'أستمع إلى الموسيقى',p:['temporal','amygdala','hippocampus'],d:'الفص الصدغي يسمع، واللوزة تضيف الإحساس، والحُصين يربطها بذكرياتك.'},
+ {t:'ألعب كرة القدم',p:['frontal','cerebellum','parietal','occipital','brainstem'],d:'الجبهي يقرر ويحرّك، والمخيخ يوازن، والجداري يحدد مكان جسمك، والقفوي يتابع الكرة، والجذع يسرّع التنفس.'},
+ {t:'أحلّ مسألة رياضيات',p:['frontal','parietal'],d:'الجبهي يخطط للحل، والجداري يتعامل مع الأعداد والأشكال.'},
+ {t:'أتذكر رحلة',p:['hippocampus','temporal','frontal','occipital'],d:'الحُصين يستعيد الذكرى، والقفوي يعيد بناء الصور في ذهنك.'},
+ {t:'أشعر بالخوف',p:['amygdala','hypothalamus','brainstem'],d:'اللوزة تكشف الخطر، وتحت المهاد يطلق الهرمونات، والجذع يسرّع نبض القلب.'},
+ {t:'ألمس شيئًا ساخنًا',p:['parietal','thalamus'],d:'المهاد يوجّه الإحساس إلى الفص الجداري. أما سحب اليد فيحدث بفعل منعكس في النخاع الشوكي.'},
+ {t:'أتكلم مع صديقي',p:['frontal','temporal'],d:'الجبهي ينتج الكلمات ويحرّك الفم، والصدغي يفهم ما يقوله صديقك.'},
+ {t:'أنام',p:['brainstem','hypothalamus','hippocampus'],d:'الجذع وتحت المهاد ينظمان النوم، والحُصين يثبّت ما تعلمته في النهار.'},
+ {t:'أشعر بالعطش',p:['hypothalamus'],d:'تحت المهاد يقيس كمية الماء في الجسم ويطلق إحساس العطش.'}
+];
+
+/* ---------- panel ---------- */
+let sel=null,act=null;
+function info(k){const box=$('info');
+ if(act!==null){const a=ACTS[act];box.style.setProperty('--c','var(--sun)');
+  box.innerHTML=`<div class="name" style="color:var(--ink)">${a.t}</div><p>${a.d}</p><div class="parts" style="margin-top:10px">${a.p.map(x=>`<button class="chip" data-p="${x}"><span class="dot" style="background:${P[x].c}"></span>${P[x].n}</button>`).join('')}</div><p class="note" style="margin-top:8px">المناطق المضيئة تنبض في النموذج.</p>`;return;}
+ if(!k){box.style.setProperty('--c','var(--accent)');box.innerHTML=`<div class="name" style="color:var(--ink)">اختر جزءًا</div><p>اضغط على أي جزء من الدماغ أو من القائمة. لرؤية الأجزاء الداخلية مثل الحُصين واللوزة، فعّل «رؤية الداخل».</p><p class="note">وزن الدماغ حوالي 1.4 كلغ، ويستهلك نحو 20% من طاقة جسمك.</p>`;return;}
+ const p=P[k];box.style.setProperty('--c',p.c);
+ box.innerHTML=`<div class="name" style="${k==='callosum'?'color:var(--ink)':''}">${p.n}</div><dl><dt>مكانه</dt><dd>${p.w}</dd><dt>وظيفته</dt><dd>${p.f}</dd><dt>مثال من حياتك</dt><dd>${p.ex}</dd><dt>هل تعلم؟</dt><dd>${p.fact}</dd></dl>`;}
+$('plist').innerHTML=ORDER.map(k=>`<button class="chip" data-p="${k}" aria-pressed="false"><span class="dot" style="background:${P[k].c}"></span>${P[k].n}</button>`).join('');
+$('acts').innerHTML=ACTS.map((a,i)=>`<button class="chip" data-a="${i}" aria-pressed="false">${a.t}</button>`).join('');
+function choose(k){act=null;sel=(sel===k?null:k);if(sel&&INNER.has(sel)&&!inner)setInner(true);sync();}
+function chooseAct(i){sel=null;act=(act===i?null:i);if(act!==null&&ACTS[act].p.some(x=>INNER.has(x))&&!inner)setInner(true);sync();}
+function sync(){document.querySelectorAll('#plist .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===sel));
+ document.querySelectorAll('#acts .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.a===act));info(sel);if(G)G.refresh();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b&&(b.closest('#plist')||b.closest('#info')))choose(b.dataset.p);const a=e.target.closest('[data-a]');if(a)chooseAct(+a.dataset.a);});
+let inner=false,split=false,natural=false,G=null;
+function setInner(v){inner=v;$('mIn').setAttribute('aria-pressed',v);if(G)G.refresh();}
+$('mIn').onclick=()=>setInner(!inner);
+$('mSplit').onclick=()=>{split=!split;$('mSplit').setAttribute('aria-pressed',split);if(G)G.refresh();};
+$('mLobes').onclick=()=>{natural=false;$('mLobes').setAttribute('aria-pressed',true);$('mNat').setAttribute('aria-pressed',false);if(G)G.refresh();};
+$('mNat').onclick=()=>{natural=true;$('mNat').setAttribute('aria-pressed',true);$('mLobes').setAttribute('aria-pressed',false);if(G)G.refresh();};
+info(null);
+
+/* ---------- 3D brain (real anatomy: BodyParts3D, CC BY 4.0) ---------- */
+try{if(!window.L3||!L3.ok||!window.EPM||!EPM.brain)throw 0;
+ const st=$('stage'),T3=THREE,V3=T3.Vector3;
+ const V=L3.viewer(st,{yaw:Math.PI/2,pitch:.12,dist:4,minDist:.9,maxDist:9,auto:reduce?0:.25,exposure:1.05});
+ if(V.fail)throw 0;
+ L3.light(V,{key:2.2,hemi:.6,pos:[3,5,6],sky:'#ffffff',ground:'#40305f'});
+ const rim=new T3.DirectionalLight('#b9a8ff',1.2);rim.position.set(-4,2,-5);V.scene.add(rim);
+ const S=.012, brain=new T3.Group();brain.scale.setScalar(S);V.scene.add(brain);
+ const GREY=new T3.Color('#6f6788'), NATC={cortex:'#e3b3ae',cerebellum:'#d9a2a6',brainstem:'#d8b9b2',inner:'#efe3d0'};
+ const keyOf=(k,n)=>{n=n.toLowerCase();if(/hypothalamus|tuber cinereum/.test(n))return 'hypothalamus';if(k==='insula')return 'frontal';if(k==='callosum'||k==='other'||k==='cingulate')return null;return k;};
+ const parts=[];
+ const mat=c=>new T3.MeshPhysicalMaterial({color:c,roughness:.55,metalness:0,clearcoat:.35,clearcoatRoughness:.45,transparent:true,side:T3.DoubleSide});
+ for(const {p,g} of L3.model('brain')){const key=keyOf(p.k,p.n);const m=new T3.Mesh(g,mat(key?P[key].c:'#cdbfb8'));
+  m.userData={key,raw:p.k,side:/\bleft\b/.test(p.n)?1:/\bright\b/.test(p.n)?-1:0,inner:!key||INNER.has(key)};brain.add(m);parts.push(m);}
+ const box=new T3.Box3();parts.forEach(m=>{m.geometry.computeBoundingBox();box.union(m.geometry.boundingBox);});
+ const C=box.getCenter(new V3());brain.position.copy(C).multiplyScalar(-S);
+ // corpus callosum: rebuilt as an arch along the top edge of the real septum pellucidum
+ {const sep=EPM.brain.parts.findIndex(p=>/septum pellucidum/.test(p.n));const sg=sep>=0?parts[sep].geometry:null;
+  if(sg){const a=sg.attributes.position,bz=new T3.Box3().setFromBufferAttribute(a),bins=12,top=Array(bins).fill(-1e9),xs=Array(bins).fill(0),ns=Array(bins).fill(0);
+   for(let i=0;i<a.count;i++){const z=a.getZ(i),b=Math.min(bins-1,Math.floor((z-bz.min.z)/(bz.max.z-bz.min.z)*bins));top[b]=Math.max(top[b],a.getY(i));xs[b]+=a.getX(i);ns[b]++;}
+   const x0=xs.reduce((s,v)=>s+v,0)/ns.reduce((s,v)=>s+v,0);const pts=[];
+   for(let b=0;b<bins;b++)if(top[b]>-1e9)pts.push(new V3(x0,top[b]+4,bz.min.z+(b+.5)/bins*(bz.max.z-bz.min.z)));
+   pts.sort((p,q)=>p.z-q.z);const f=pts[pts.length-1],k=pts[0];
+   pts.push(new V3(x0,f.y-6,f.z+7),new V3(x0,f.y-15,f.z+4));pts.unshift(new V3(x0,k.y-5,k.z-6));
+   const g=new T3.TubeGeometry(new T3.CatmullRomCurve3(pts),64,4.2,14,false);g.translate(-x0,0,0);g.scale(3.4,1,1);g.translate(x0,0,0);
+   const m=new T3.Mesh(g,mat(P.callosum.c));m.userData={key:'callosum',raw:'cc',side:0,inner:true};brain.add(m);parts.push(m);}}
+ const LOBES=new Set(['frontal','parietal','temporal','occipital']);
+ let pulseT=0,sp=0;
+ function colorAll(){const on=act!==null?new Set(ACTS[act].p):null,pl=.5+.5*Math.sin(pulseT*5);
+  for(const m of parts){const k=m.userData.key,inn=m.userData.inner;
+   let base=new T3.Color(!k?'#cdbfb8':natural?(LOBES.has(k)?NATC.cortex:NATC[k]||P[k].c):P[k].c);
+   if(natural&&k&&(on?on.has(k):sel===k))base.lerp(new T3.Color(P[k].c),.65);
+   const dim=k?((on&&!on.has(k))||(sel&&sel!==k&&!on)):!!(on||sel);if(dim)base.lerp(GREY,.6);
+   m.material.color.copy(base);const hot=k&&((on&&on.has(k))||sel===k);m.material.emissive.set(hot?P[k].c:'#000');m.material.emissiveIntensity=hot?(on?.22+.3*pl:.3):0;
+   if(inn)m.visible=inner||(split&&(k==='callosum'||k==='thalamus'||k==='hypothalamus'));
+   else{m.material.opacity=inner?.16:1;m.material.depthWrite=!inner;}}
+  placeTag();}
+ function anchor(k){return ()=>{const side=V.camera.position.x>=0?1:-1;const b=new T3.Box3();let any=false;
+  for(const m of parts)if(m.userData.key===k&&(m.userData.side===side||m.userData.side===0||INNER.has(k))){b.expandByObject(m);any=true;}
+  if(!any)for(const m of parts)if(m.userData.key===k)b.expandByObject(m);const c=b.getCenter(new V3());
+  if(LOBES.has(k)||k==='cerebellum'){const d=V.camera.position.clone().sub(c).normalize();c.addScaledVector(d,b.getSize(new V3()).length()*.18);}return c;};}
+ function placeTag(){const k=sel||(act!==null?ACTS[act].p[0]:null);tag.style.display='none';V.label('tag',k?P[k].n:'',k?anchor(k):null,{hidden:!k,cls:'hot'});}
+ // pick: inner parts first when looking inside
+ V.onPick=(h0,e)=>{const vis=parts.filter(m=>m.visible&&m.userData.key);let h=null;
+  if(inner)h=V.hit(e,vis.filter(m=>m.userData.inner));if(!h)h=V.hit(e,vis.filter(m=>!m.userData.inner||!inner));if(!h)h=V.hit(e,vis);
+  for(const m of parts)m.userData.pick=m.userData.key;
+  if(!h){if(sel||act!==null){sel=null;act=null;sync();}return;}choose(h.object.userData.key);};
+ parts.forEach(m=>m.userData.pick=m.userData.key);
+ V.onUser=()=>{$('hint').style.opacity=0;};
+ const VIEWS={side:[Math.PI/2,.12],top:[Math.PI/2,1.4],back:[Math.PI,.12],front:[0,.12]};
+ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{V.ctl.user=true;const v=VIEWS[b.dataset.v];V.fly({yaw:v[0],pitch:v[1]});});
+ $('zIn').onclick=()=>V.zoom(1/1.2);$('zOut').onclick=()=>V.zoom(1.2);
+ V.fit(brain,1.05,{yaw:Math.PI/2,pitch:.12});
+ V.onFrame(dt=>{pulseT+=dt;const g=split?1:0;sp+=(g-sp)*Math.min(1,dt*7);
+  for(const m of parts){if(m.userData.side)m.position.x=m.userData.side*22*sp;}
+  if(act!==null)colorAll();});
+ const tag=$('tag');
+ G={refresh(){colorAll();}};colorAll();
+}catch(e){console.warn(e);$('nogl').style.display='grid';}
+
+/* ---------- neuron ---------- */
+const pulse=$('pulse'),soG=$('soGlow');let myel=true,firing=false;
+$('stim').oninput=()=>$('stimV').textContent=$('stim').value;
+$('myel').onclick=()=>{myel=!myel;$('myel').setAttribute('aria-pressed',myel);$('myel').textContent='غمد النخاعين: '+(myel?'موجود':'غير موجود');$('myelin').style.opacity=myel?1:.12;$('axLbl').textContent=myel?'المحوار مع غمد النخاعين':'محوار بلا غمد نخاعين';};
+const tween=(ms,f)=>new Promise(r=>{const t0=performance.now();(function s(n){const t=Math.min(1,(n-t0)/ms);f(t);t<1?requestAnimationFrame(s):r();})(t0);});
+async function onePulse(){pulse.setAttribute('opacity',1);
+ if(myel){const nodes=[205,243,323,403,483,563,643,723,760];for(let i=0;i<nodes.length-1;i++)await tween(reduce?1:70,t=>pulse.setAttribute('cx',nodes[i]+(nodes[i+1]-nodes[i])*t));}
+ else await tween(reduce?1:1900,t=>pulse.setAttribute('cx',205+555*t));
+ await tween(reduce?1:160,t=>pulse.setAttribute('cx',760+76*t));pulse.setAttribute('opacity',0);
+ const g=$('nts');g.innerHTML=[0,1,2,3,4,5].map(i=>`<circle r="5" fill="#ffc93c" cx="850" cy="${126+i*10}"/>`).join('');
+ await tween(reduce?1:500,t=>[...g.children].forEach((c,i)=>c.setAttribute('cx',850+22*t+(i%2)*3)));g.innerHTML='';
+ const nx=$('next');nx.style.filter='drop-shadow(0 0 12px #ffc93c)';await sleep(350);nx.style.filter='';}
+$('fire').onclick=async()=>{if(firing)return;firing=true;$('fire').disabled=true;const s=+$('stim').value;
+ await tween(reduce?1:300,t=>{soG.setAttribute('opacity',(1-t)*(s<30?.5:1));soG.setAttribute('r',46+t*(s<30?6:14));});
+ if(s<30){$('nmsg').textContent='التنبيه ضعيف: لم يصل إلى العتبة، فلم تنطلق أي رسالة عصبية.';}
+ else{const k=s>=85?3:s>=60?2:1;$('nmsg').textContent=TL(`انطلقت ${k===1?'رسالة واحدة':k===2?'رسالتان':'3 رسائل'}.`,`${k===1?'Un message est parti':k===2?'Deux messages sont partis':'3 messages sont partis'}.`,`${k===1?'One message fired':k===2?'Two messages fired':'3 messages fired'}.`)+' '+(myel?TL('السرعة عالية (قد تصل إلى 100 م/ث) لأن النبضة تقفز بين فجوات الغمد.','Vitesse élevée (jusqu’à 100 m/s) : l’influx saute d’un espace de la gaine à l’autre.','Fast (up to 100 m/s): the signal jumps between gaps in the sheath.'):TL('السرعة بطيئة (حوالي 1 م/ث) لأن النبضة تزحف على طول المحوار.','Vitesse lente (environ 1 m/s) : l’influx avance tout le long de l’axone.','Slow (about 1 m/s): the signal creeps along the whole axon.'));
+  for(let i=0;i<k;i++)await onePulse();
+  $('nmsg').textContent+=' '+TL('التنبيه الأقوى لا يجعل الرسالة أكبر، بل يرسل رسائل أكثر.','Un stimulus plus fort ne rend pas le message plus grand : il envoie plus de messages.','A stronger stimulus does not make a bigger message: it sends more messages.');}
+ firing=false;$('fire').disabled=false;};
+
+/* ---------- reflex ---------- */
+const SC=[
+ {t:'ألتقط قلمًا (إرادي)',v:1,m:'فعل إرادي: قرّر الدماغ ثم أرسل الأمر. يستغرق حوالي 0.2 إلى 0.3 ثانية.'},
+ {t:'أكتب اسمي (إرادي)',v:1,m:'فعل إرادي: الفص الجبهي يخطط الحركة، والمخيخ يجعلها دقيقة.'},
+ {t:'ألتقط كرة (إرادي)',v:1,m:'فعل إرادي: العين ترى الكرة، والدماغ يحسب مكانها ثم يحرك اليد.'},
+ {t:'ألمس مكواة ساخنة (منعكس)',v:0,m:'فعل منعكس: النخاع الشوكي سحب يدك قبل أن تشعر بالألم. الدماغ عرف بعد ذلك فقط.'},
+ {t:'ركلة الركبة عند الطبيب (منعكس)',v:0,m:'فعل منعكس: ضربة خفيفة تحت الركبة تجعل الساق ترتفع وحدها، في نحو 0.05 ثانية.'},
+ {t:'أدوس على شوكة (منعكس)',v:0,m:'فعل منعكس: ترفع قدمك فورًا لحمايتها، ثم يصل الألم إلى الدماغ.'}
+];
+const STEPV=['المستقبِل يلتقط التنبيه','العصب الحسي ينقل الرسالة','النخاع الشوكي','الدماغ يقرر','العصب الحركي ينقل الأمر','العضلة تتقلص'];
+const STEPR=['المستقبِل يلتقط التنبيه','العصب الحسي ينقل الرسالة','النخاع الشوكي يرد مباشرة','العصب الحركي ينقل الأمر','العضلة تتقلص','الدماغ يعلم لاحقًا'];
+$('scen').innerHTML=SC.map((s,i)=>`<button class="chip" data-s="${i}" aria-pressed="false">${s.t}</button>`).join('');
+const rp=$('rPulse');let rbusy=false;
+const glow=(id,on)=>{$(id).style.filter=on?'drop-shadow(0 0 14px #ffc93c)':'';};
+async function along(id,ms){const p=$(id),L=p.getTotalLength();rp.setAttribute('opacity',1);await tween(reduce?1:ms,t=>{const q=p.getPointAtLength(L*t);rp.setAttribute('cx',q.x);rp.setAttribute('cy',q.y);});}
+$('scen').onclick=async e=>{const b=e.target.closest('[data-s]');if(!b||rbusy)return;rbusy=true;const s=SC[+b.dataset.s];
+ document.querySelectorAll('#scen .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const steps=s.v?STEPV:STEPR;$('rsteps').innerHTML=steps.map(x=>`<li>${x}</li>`).join('');const li=[...$('rsteps').children];const on=i=>li.forEach((l,j)=>l.classList.toggle('on',j===i));
+ $('rmsg').textContent='';const k=s.v?1:.45;
+ on(0);glow('rRec',1);await sleep(reduce?0:400);glow('rRec',0);
+ on(1);await along('pSens',900*k);
+ if(s.v){on(2);await along('pUp',600);on(3);rp.setAttribute('opacity',0);glow('rBrain',1);await sleep(reduce?0:700);glow('rBrain',0);await along('pDown',600);on(4);await along('pMot',900);}
+ else{on(2);await along('pInt',300);on(3);await along('pMot',900*k);}
+ rp.setAttribute('opacity',0);on(s.v?5:4);glow('rMus',1);$('rMus').setAttribute('rx',58);await sleep(reduce?0:500);$('rMus').setAttribute('rx',70);glow('rMus',0);
+ if(!s.v){on(5);await along('pUp',700);rp.setAttribute('opacity',0);glow('rBrain',1);await sleep(reduce?0:500);glow('rBrain',0);}
+ $('rmsg').textContent=s.m;rbusy=false;};
+
+/* ---------- quiz ---------- */
+const Q=[
+ ['أي فص مسؤول عن الرؤية؟',['الفص القفوي','الفص الجبهي','الفص الصدغي','الفص الجداري'],'الفص القفوي في مؤخرة الدماغ يحوّل إشارات العين إلى صور.'],
+ ['أي جزء يحفظ توازنك عندما تركب الدراجة؟',['المخيخ','المهاد','الفص القفوي','الجسم الثفني'],'المخيخ ينسّق الحركات ويحفظ التوازن.'],
+ ['أي جزء يتحكم في التنفس ونبض القلب؟',['جذع الدماغ','الفص الجبهي','الحُصين','الفص الصدغي'],'جذع الدماغ يدير الوظائف الحيوية التلقائية.'],
+ ['أين يُفهم الكلام الذي تسمعه؟',['الفص الصدغي','الفص القفوي','المخيخ','جذع الدماغ'],'الفص الصدغي يستقبل الأصوات ويساعد على فهم اللغة.'],
+ ['ما الجزء الذي يربط نصفي الدماغ؟',['الجسم الثفني','النخاع الشوكي','المخيخ','تحت المهاد'],'الجسم الثفني جسر من ملايين الألياف بين النصفين.'],
+ ['الجزء الذي يساعد على تكوين الذكريات الجديدة هو:',['الحُصين','اللوزة','المخيخ','الفص القفوي'],'الحُصين يحوّل التجارب إلى ذكريات.'],
+ ['تقفز خوفًا من صوت مفاجئ. أي جزء أطلق الخوف؟',['اللوزة','المخيخ','الجسم الثفني','الفص القفوي'],'اللوزة تكشف الخطر وتطلق الخوف.'],
+ ['تسحب يدك من المكواة الساخنة قبل أن تشعر بالألم. لماذا؟',['لأنه فعل منعكس يرد فيه النخاع الشوكي مباشرة','لأن الدماغ فكّر بسرعة','لأن المخيخ قرر ذلك','لأن العين رأت الحرارة'],'في الفعل المنعكس لا تنتظر الرسالة قرار الدماغ.'],
+ ['ما ترتيب مسار الفعل الإرادي؟',['مستقبِل ← عصب حسي ← دماغ ← عصب حركي ← عضلة','عضلة ← دماغ ← مستقبِل','دماغ ← مستقبِل ← عضلة','عصب حركي ← مستقبِل ← دماغ'],'الرسالة تصعد إلى الدماغ عبر العصب الحسي، ثم ينزل الأمر عبر العصب الحركي.'],
+ ['بأي جزء يستقبل العصبون الرسائل؟',['التغصّنات','المحوار','غمد النخاعين','المشبك'],'التغصّنات فروع تستقبل الرسائل من العصبونات الأخرى.'],
+ ['ما فائدة غمد النخاعين؟',['يسرّع انتقال الرسالة العصبية','يغذّي العصبون','يصنع الذكريات','يرى الألوان'],'النبضة تقفز بين فجوات الغمد فتصبح أسرع بكثير.'],
+ ['ماذا يحدث عند تنبيه أضعف من العتبة؟',['لا تنطلق رسالة عصبية','تنطلق رسالة صغيرة','تنطلق رسالة أبطأ','يتوقف العصبون نهائيًا'],'الرسالة العصبية تنطلق كاملة أو لا تنطلق أبدًا.'],
+ ['أي فص يتخذ القرارات ويخطط؟',['الفص الجبهي','الفص القفوي','الفص الصدغي','المخيخ'],'الفص الجبهي خلف الجبهة مسؤول عن التفكير والتخطيط.'],
+ ['تشعر بالعطش بعد الجري. أي جزء أرسل هذا الإحساس؟',['تحت المهاد','الجسم الثفني','الفص القفوي','المخيخ'],'تحت المهاد ينظم العطش والجوع وحرارة الجسم.']
+];
+let qs=[],qi=0,qsc=0;const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function qStart(){qs=shuf(Q).slice(0,10);qi=0;qsc=0;qShow();}
+function qShow(){const box=$('qbox');
+ if(qi>=qs.length){const m=qsc>=9?'ممتاز! أنت خبير في الدماغ.':qsc>=7?'جيد جدًا! راجع الأجزاء التي أخطأت فيها في النموذج.':qsc>=5?'لا بأس. استكشف الدماغ ثلاثي الأبعاد مرة أخرى ثم أعد الاختبار.':'راجع الملخص وجرّب النموذج، ثم أعد المحاولة.';
+  box.innerHTML=`<div class="final"><b>${qsc} / ${qs.length}</b><p style="font-size:19px;margin:12px 0 18px">${m}</p><button class="btn" id="qa">أعد الاختبار بأسئلة جديدة</button></div>`;$('qa').onclick=qStart;return;}
+ const [q,o,ex]=qs[qi],ord=shuf(o.map((t,i)=>({t,ok:!i})));
+ box.innerHTML=`<div class="row" style="justify-content:space-between"><h3>${TL(`السؤال ${qi+1} من ${qs.length}`,`Question ${qi+1} sur ${qs.length}`,`Question ${qi+1} of ${qs.length}`)}</h3><span class="note">${TL('النتيجة','Score','Score')}: ${qsc}</span></div><div class="prog"><div style="width:${qi/qs.length*100}%"></div></div>
+ <div class="qq">${q}</div><div class="qas">${ord.map((x,i)=>`<button class="qa" data-i="${i}">${x.t}</button>`).join('')}</div><div id="qx"></div>`;
+ box.querySelectorAll('.qa').forEach(b=>b.onclick=()=>{const ok=ord[+b.dataset.i].ok;if(ok)qsc++;
+  box.querySelectorAll('.qa').forEach((x,j)=>{x.disabled=true;if(ord[j].ok)x.classList.add('ok');});if(!ok)b.classList.add('no');
+  $('qx').innerHTML=`<div class="expl"><b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'إجابة صحيحة.':'إجابة خاطئة.'}</b> ${ex}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="qn">${qi+1<qs.length?'السؤال التالي':'عرض النتيجة'}</button></div>`;
+  $('qn').focus();$('qn').onclick=()=>{qi++;qShow();};});}
+qStart();
+
+/* ---------- summary ---------- */
+$('sumT').innerHTML=ORDER.map(k=>`<tr><td><span class="dot" style="background:${P[k].c};display:inline-block;margin-inline-end:8px;border:1px solid var(--line)"></span><b>${P[k].n}</b></td><td>${P[k].w}</td><td>${P[k].f}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

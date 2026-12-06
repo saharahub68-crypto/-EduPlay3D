@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduPlay 3D · Eau potable</title><link rel="icon" href="../../assets/logo.svg">
+<script src="../../assets/eduplay.js" data-page="water"></script>
+<script src="../../assets/lab.js"></script>
+<link rel="stylesheet" href="../../assets/lab.css">
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../assets/vendor/three-addons.js"></script>
+<script src="../../assets/lab3d.js"></script>
+<style>
+.stage{min-height:600px}@media(max-width:940px){.stage{min-height:480px}}
+.stl{display:grid;gap:6px;margin:0;padding:0;list-style:none;counter-reset:s}
+.stl li{display:flex;gap:10px;align-items:center;border:1.5px solid #E3DDFB;border-radius:12px;padding:8px 12px;background:#fff;cursor:pointer;font-size:14.5px}
+.stl li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:#EEEAFE;color:#4B33C9;font-weight:700}
+.stl li.done::before{background:#2fae74;color:#fff;content:"✓"}.stl li.on{border-color:#FF7A30;background:#FFF4EC}
+.pur{height:12px;border-radius:99px;background:#EEEAFE;overflow:hidden}.pur i{display:block;height:100%;background:linear-gradient(90deg,#9b7a45,#5fc4e8);transition:width .3s}
+.back{display:inline-flex;gap:6px;align-items:center;margin-top:8px;font-weight:600;color:#4B33C9;text-decoration:none}
+</style>
+</head>
+<body>
+<main class="lw">
+ <div class="lh"><span class="k" data-t="kick"></span><h1 data-t="title"></h1><p data-t="intro"></p><a class="back" href="class.html" data-t="back"></a></div>
+ <div class="lg">
+  <div class="stage v3d" id="stage">
+   <div class="tl"><div><button class="sb" id="pump" data-t="bPump"></button><button class="sb" id="next" data-t="bNext"></button><button class="sb" id="all" data-t="bAll"></button><button class="sb" id="reset" data-t="bReset"></button></div>
+    <div><button class="sb" id="lbl" aria-pressed="true" data-t="names"></button><button class="sb" id="zi">+</button><button class="sb" id="zo">−</button></div></div>
+   <div class="ro"><div><span data-t="rStage"></span><b id="rS"></b></div><div><span data-t="rPur"></span><b id="rP"></b></div></div>
+   <div class="hint" data-t="hint"></div>
+  </div>
+  <aside class="side">
+   <div class="tabs"><button data-tab="exp" data-t="tExp"></button><button data-tab="data" data-t="tData"></button><button data-tab="test" data-t="tTest"></button></div>
+   <div class="tab" id="tab-exp">
+    <ol class="stl" id="stl"></ol>
+    <div class="info" id="info"></div>
+    <div id="steps"></div>
+   </div>
+   <div class="tab" id="tab-data" hidden>
+    <p style="margin:0" data-t="dHelp"></p>
+    <div class="pur"><i id="pbar"></i></div>
+    <div class="row"><button class="b o" id="save" data-t="save"></button><span class="msg" id="msg" aria-live="polite"></span></div>
+    <canvas class="ch" id="ch"></canvas>
+    <table class="dt"><thead><tr><th>#</th><th data-t="cSt"></th><th data-t="cPur"></th></tr></thead><tbody id="tb"></tbody></table>
+   </div>
+   <div class="tab" id="tab-test" hidden><div id="quiz"></div></div>
+  </aside>
+ </div>
+ <h2 class="sec" data-t="remT"></h2>
+ <div class="learn">
+  <div><h3 data-t="c1t"></h3><p data-t="c1"></p></div>
+  <div><h3 data-t="c2t"></h3><p data-t="c2"></p></div>
+  <div><h3 data-t="c3t"></h3><p data-t="c3"></p></div>
+  <div><h3 data-t="c4t"></h3><p data-t="c4"></p></div>
+ </div>
+</main>
+<script>
+EP.text({
+ kick:{ar:'الأولى إعدادي · الفيزياء والكيمياء · الماء',fr:'1AC · Physique-chimie · L’eau',en:'1AC · Physics & chemistry · Water'},
+ title:{ar:'محطة معالجة المياه',fr:'La station de traitement de l’eau',en:'The water treatment plant'},
+ intro:{ar:'ماء النهر ملوّث. شغّل المضخة وتابع الماء وهو يمر بست مراحل حتى يصبح صالحًا للشرب. المس أي حوض لترى ما يحدث داخله.',fr:'L’eau de la rivière est polluée. Démarre la pompe et suis l’eau à travers six étapes jusqu’à ce qu’elle devienne potable. Touche un bassin pour voir ce qui s’y passe.',en:'The river water is polluted. Start the pump and follow the water through six stages until it is safe to drink. Tap any tank to see what happens inside.'},
+ names:{ar:'🏷️ الأسماء',fr:'🏷️ Noms',en:'🏷️ Names'},
+ back:{ar:'↩ العودة إلى القسم',fr:'↩ Retour à la classe',en:'↩ Back to the classroom'},
+ bPump:{ar:'▶️ شغّل المضخة',fr:'▶️ Démarrer la pompe',en:'▶️ Start the pump'},bNext:{ar:'⏭ المرحلة التالية',fr:'⏭ Étape suivante',en:'⏭ Next stage'},bAll:{ar:'⏩ كل المراحل',fr:'⏩ Toutes les étapes',en:'⏩ All stages'},bReset:{ar:'↺ من جديد',fr:'↺ Recommencer',en:'↺ Start again'},
+ hint:{ar:'اسحب لتدوير المحطة · قرّب بإصبعين أو بالعجلة · المس حوضًا',fr:'Glisse pour tourner la station · zoome avec deux doigts ou la molette · touche un bassin',en:'Drag to turn the plant · zoom with two fingers or the wheel · tap a tank'},
+ rStage:{ar:'المرحلة',fr:'Étape',en:'Stage'},rPur:{ar:'نقاء الماء',fr:'Pureté de l’eau',en:'Water purity'},
+ tExp:{ar:'التجربة',fr:'Expérience',en:'Experiment'},tData:{ar:'المعطيات',fr:'Données',en:'Data'},tTest:{ar:'اختبار',fr:'Test',en:'Quiz'},
+ river:{ar:'ماء النهر الملوث',fr:'Eau de rivière polluée',en:'Polluted river water'},pumpN:{ar:'المضخة',fr:'La pompe',en:'The pump'},glass:{ar:'ماء صالح للشرب',fr:'Eau potable',en:'Drinking water'},
+ start:{ar:'ماء النهر ملوث: فيه حجارة وأغصان وطين وميكروبات. شغّل المضخة لتبدأ المعالجة.',fr:'L’eau de la rivière est polluée : cailloux, branches, boue et microbes. Démarre la pompe pour commencer le traitement.',en:'The river water is polluted: stones, branches, mud and microbes. Start the pump to begin the treatment.'},
+ dHelp:{ar:'في كل مرحلة، قِس نقاء الماء واحفظه. ماذا تلاحظ؟',fr:'À chaque étape, mesure la pureté de l’eau et enregistre-la. Que remarques-tu ?',en:'At each stage, measure the water purity and save it. What do you notice?'},
+ save:{ar:'📌 احفظ القياس',fr:'📌 Enregistrer la mesure',en:'📌 Save measurement'},saved:{ar:'تم الحفظ: {s} → {p}%',fr:'Enregistré : {s} → {p} %',en:'Saved: {s} → {p}%'},dup:{ar:'هذه المرحلة محفوظة من قبل',fr:'Cette étape est déjà enregistrée',en:'This stage is already saved'},
+ cSt:{ar:'المرحلة',fr:'Étape',en:'Stage'},cPur:{ar:'النقاء (%)',fr:'Pureté (%)',en:'Purity (%)'},s0:{ar:'ماء النهر',fr:'Rivière',en:'River'},
+ remT:{ar:'ما يجب أن أتذكره',fr:'À retenir',en:'Remember'},
+ c1t:{ar:'إزالة الأجسام الكبيرة',fr:'Retirer les gros déchets',en:'Removing big objects'},c1:{ar:'الغربلة تحبس الحجارة والأغصان، ثم التندف والتصفيق: مادة كيميائية تجمع الدقائق العالقة في ندف تترسب في القاع.',fr:'Le dégrillage retient cailloux et branches, puis la coagulation-floculation : un produit rassemble les particules en flocons qui se déposent au fond (décantation).',en:'Screening stops stones and branches, then coagulation-flocculation: a chemical gathers the particles into flocs that settle at the bottom.'},
+ c2t:{ar:'الترشيح',fr:'La filtration',en:'Filtering'},c2:{ar:'الرمل الدقيق يحبس الندف والأجسام الدقيقة، والفحم النشط يزيل المواد الذائبة والرائحة والذوق.',fr:'Le sable fin retient les flocons et les fines particules ; le charbon actif enlève des substances dissoutes, l’odeur et le goût.',en:'Fine sand traps the flocs and small particles; activated carbon removes dissolved substances, smell and taste.'},
+ c3t:{ar:'التعقيم',fr:'La désinfection',en:'Disinfection'},c3:{ar:'الأوزون يقتل الميكروبات، والكلور يحمي الماء من الميكروبات في القنوات حتى يصل إلى الصنبور.',fr:'L’ozone tue les microbes ; le chlore protège l’eau des microbes dans les canalisations jusqu’au robinet.',en:'Ozone kills microbes; chlorine protects the water from microbes in the pipes all the way to the tap.'},
+ c4t:{ar:'ماء صالح للشرب',fr:'Une eau potable',en:'Safe drinking water'},c4:{ar:'الماء الصالح للشرب صافٍ، بلا رائحة ولا ذوق كريه، وخالٍ من الميكروبات الضارة. لنقتصد فيه!',fr:'L’eau potable est limpide, sans mauvaise odeur ni mauvais goût, et sans microbes dangereux. Économisons-la !',en:'Drinking water is clear, has no bad smell or taste and no harmful microbes. Let’s save it!'}
+});
+const ST=[
+ {n:['الغربلة','Le dégrillage','Screening'],c:'#4f6bd8',d:['شبكة من القضبان المعدنية تحبس الحجارة والأغصان والأجسام الكبيرة.','Une grille de barreaux métalliques retient les cailloux, les branches et les gros déchets.','A grid of metal bars stops stones, branches and big waste.']},
+ {n:['التندف والتصفيق','Coagulation-floculation','Coagulation & flocculation'],c:'#2fae74',d:['نضيف مادة كيميائية (مخثّر) فتتجمع الدقائق العالقة في ندف ثقيلة تترسب في قاع الحوض.','On ajoute un produit (coagulant) : les particules en suspension s’assemblent en flocons lourds qui tombent au fond du bassin.','A chemical (coagulant) is added: floating particles clump into heavy flocs that sink to the bottom.']},
+ {n:['الترشيح بالرمل','La filtration sur sable','Sand filtration'],c:'#d2a531',d:['يمر الماء عبر طبقة من الرمل الدقيق والحصى فتُحبس الندف والدقائق الصغيرة.','L’eau traverse une couche de sable fin et de gravier qui retient les flocons et les fines particules.','Water flows through fine sand and gravel that trap the flocs and small particles.']},
+ {n:['المعالجة بالأوزون','L’ozonation','Ozone treatment'],c:'#5fb7e8',d:['فقاعات غاز الأوزون تقتل الميكروبات وتزيل الرائحة والذوق.','Des bulles d’ozone tuent les microbes et enlèvent l’odeur et le goût.','Bubbles of ozone gas kill microbes and remove smell and taste.']},
+ {n:['الفحم النشط','Le charbon actif','Activated carbon'],c:'#3b3b46',d:['حبيبات الفحم النشط تلتقط المواد الذائبة المتبقية وتحسّن الذوق.','Les grains de charbon actif captent les substances dissoutes restantes et améliorent le goût.','Grains of activated carbon catch the remaining dissolved substances and improve the taste.']},
+ {n:['المعالجة بالكلور','La chloration','Chlorination'],c:'#e9584a',d:['قليل من الكلور يحمي الماء من الميكروبات في القنوات. الماء صالح للشرب، يُخزَّن ثم يوزَّع.','Un peu de chlore protège l’eau des microbes dans les canalisations. L’eau est potable : elle est stockée puis distribuée.','A little chlorine protects the water from microbes in the pipes. The water is drinkable: it is stored and then delivered.']}
+];
+const CL=[0,.25,.5,.72,.82,.93,1];
+const STEPS=[['شغّل المضخة لإدخال ماء النهر.','Démarre la pompe pour faire entrer l’eau de la rivière.','Start the pump to bring in the river water.'],['راقب الندف وهي تترسب في الحوض الثاني.','Observe les flocons qui se déposent dans le 2e bassin.','Watch the flocs sink in the 2nd tank.'],['أكمل المراحل الست حتى يمتلئ الكأس.','Termine les six étapes jusqu’à remplir le verre.','Finish all six stages until the glass is full.'],['المس 3 أحواض مختلفة واقرأ دورها.','Touche 3 bassins différents et lis leur rôle.','Tap 3 different tanks and read their role.'],['احفظ نقاء الماء في 4 مراحل على الأقل.','Enregistre la pureté de l’eau à au moins 4 étapes.','Save the water purity at 4 stages or more.'],['أجب عن الاختبار.','Réponds au test.','Answer the quiz.']];
+const Q=[
+ {q:['أول مرحلة تزيل الحجارة والأغصان هي:','La première étape, qui retire cailloux et branches, est :','The first stage, removing stones and branches, is:'],o:[['الغربلة','le dégrillage','screening'],['المعالجة بالكلور','la chloration','chlorination'],['الفحم النشط','le charbon actif','activated carbon']],ex:['شبكة القضبان تحبس الأجسام الكبيرة.','La grille retient les gros déchets.','The bar screen stops big objects.']},
+ {q:['دور المادة المخثّرة في التندف:','Le rôle du coagulant est de :','The coagulant is used to:'],o:[['تجميع الدقائق في ندف تترسب','rassembler les particules en flocons qui se déposent','clump particles into flocs that settle'],['قتل الميكروبات','tuer les microbes','kill microbes'],['إعطاء الماء ذوقًا','donner du goût à l’eau','give the water a taste']],ex:['الندف ثقيلة فتسقط إلى القاع.','Les flocons sont lourds et tombent au fond.','The flocs are heavy and sink.']},
+ {q:['طبقة الرمل تحبس:','Le filtre à sable retient :','The sand filter traps:'],o:[['الندف والدقائق الصغيرة','les flocons et les fines particules','flocs and small particles'],['الأملاح الذائبة كلها','tous les sels dissous','all the dissolved salts'],['الأوزون','l’ozone','the ozone']],ex:['المواد الذائبة تمر عبر الرمل.','Les substances dissoutes traversent le sable.','Dissolved substances pass through sand.']},
+ {q:['نستعمل الأوزون من أجل:','On utilise l’ozone pour :','Ozone is used to:'],o:[['قتل الميكروبات وإزالة الرائحة','tuer les microbes et enlever l’odeur','kill microbes and remove smells'],['تسخين الماء','chauffer l’eau','heat the water'],['تلوين الماء','colorer l’eau','colour the water']],ex:['الأوزون غاز مطهّر قوي.','L’ozone est un gaz désinfectant puissant.','Ozone is a strong disinfecting gas.']},
+ {q:['لماذا نضيف الكلور في النهاية؟','Pourquoi ajoute-t-on du chlore à la fin ?','Why is chlorine added at the end?'],o:[['ليحمي الماء من الميكروبات حتى الصنبور','pour protéger l’eau des microbes jusqu’au robinet','to protect the water from microbes up to the tap'],['ليصبح الماء حلوًا','pour rendre l’eau sucrée','to make the water sweet'],['لإزالة الرمل','pour enlever le sable','to remove sand']],ex:['يبقى أثر قليل منه في القنوات.','Il en reste un peu dans les tuyaux.','A little stays in the pipes.']},
+ {q:['الماء الصافي (الشفاف) صالح دائمًا للشرب:','Une eau limpide est toujours potable :','Clear water is always safe to drink:'],o:[['خطأ: قد تحتوي على ميكروبات أو مواد ذائبة','faux : elle peut contenir des microbes ou des substances dissoutes','false: it can hold microbes or dissolved substances'],['صحيح دائمًا','vrai, toujours','always true'],['صحيح إذا كانت باردة','vrai si elle est froide','true if it is cold']],ex:['لهذا نحتاج إلى التعقيم والتحاليل.','C’est pour cela qu’on désinfecte et qu’on analyse l’eau.','That is why water is disinfected and tested.']}
+];
+addEventListener('ep:ready',()=>{
+const $=Lab.$,T=EP.t,L=EP.L,num=Lab.num,esc=EP.esc;
+const st=Lab.steps($('steps'),STEPS);Lab.tabs();
+let goal=0,p=0,said=0,names=true,sel=null,rows={};const seen=new Set();
+const clp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const clean=x=>{const i=Math.min(5,Math.floor(x)),f=x-i;return CL[i]+(CL[i+1]-CL[i])*clp(f);};
+$('stl').innerHTML=ST.map((s,i)=>`<li data-i="${i}">${esc(L(s.n))}</li>`).join('');
+$('stl').onclick=e=>{const li=e.target.closest('li');if(li)choose(+li.dataset.i);};
+function choose(i){sel=i;seen.add(i);if(seen.size>=3)st.done(3);info();if(W3)W3.focus(i);}
+function info(){const el=$('info');const i=sel!=null?sel:goal-1;
+ if(i<0){el.style.setProperty('--c','#9b7a45');el.innerHTML=`<b class="n">${esc(T('river'))}</b><p style="margin:4px 0 0">${esc(T('start'))}</p>`;return;}
+ const s=ST[i];el.style.setProperty('--c',s.c);el.innerHTML=`<b class="n">${i+1}. ${esc(L(s.n))}</b><p style="margin:4px 0 0">${esc(L(s.d))}</p>`;}
+function ui(){const k=Math.min(6,Math.max(0,Math.round(p)));$('rS').textContent=goal?goal+' / 6':'0 / 6';const pu=Math.round(clean(p)*100);$('rP').textContent=pu+' %';$('pbar').style.width=pu+'%';
+ document.querySelectorAll('#stl li').forEach((li,j)=>{li.classList.toggle('done',p>=j+1-.02);li.classList.toggle('on',goal===j+1);});}
+function go(g){g=Math.min(6,Math.max(1,g));if(g<goal)return;goal=g;sel=null;if(g>said){said=g;info();EP.say(L(ST[g-1].n)+'. '+L(ST[g-1].d));}st.done(0);if(g>=2)setTimeout(()=>st.done(1),2500);ui();}
+$('pump').onclick=()=>go(Math.max(1,goal));$('next').onclick=()=>go(goal+1);$('all').onclick=()=>go(6);
+$('reset').onclick=()=>{goal=0;p=0;said=0;sel=null;info();ui();};
+$('lbl').onclick=()=>{names=!names;$('lbl').setAttribute('aria-pressed',names);};
+$('save').onclick=()=>{const k=goal?Math.min(goal,Math.floor(p+.02)):0;if(rows[k]!=null){$('msg').textContent=T('dup');return;}rows[k]=Math.round(clean(p)*100);$('msg').textContent=T('saved',{s:k?L(ST[k-1].n):T('s0'),p:rows[k]});data();if(Object.keys(rows).length>=4)st.done(4);};
+function data(){const ks=Object.keys(rows).map(Number).sort((a,b)=>a-b);
+ $('tb').innerHTML=ks.map((k,i)=>`<tr><td>${k}</td><td>${esc(k?L(ST[k-1].n):T('s0'))}</td><td>${rows[k]}</td></tr>`).join('');
+ Lab.chart($('ch'),{pts:ks.map(k=>[k,rows[k],'#3d8fe0']),xl:L(['المرحلة','étape','stage']),yl:'%',xmax:6.5,ymax:100,fit:false});}
+addEventListener('lab:tab',e=>{if(e.detail==='data')setTimeout(data,30);});
+Lab.quiz($('quiz'),Q,()=>st.done(5));
+info();ui();
+$('stage').insertAdjacentHTML('beforeend','');
+const W3=L3.ok?plant():null;
+if(!W3)$('stage').insertAdjacentHTML('beforeend','<div class="nogl" style="display:grid">'+esc(L(['هذا الجهاز لا يدعم العرض ثلاثي الأبعاد (WebGL).','Cet appareil ne gère pas la 3D (WebGL).','This device cannot show 3D (WebGL).']))+'</div>');
+// time
+let last=performance.now();
+(function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(goal>0&&p<goal){p=Math.min(goal,p+dt*(EP.calm?.35:.55));ui();if(p>=5.99)st.done(2);}
+ if(window.__fast){p=Math.min(goal,p+.5);}
+})(last);
+
+function plant(){
+ const THREE=window.THREE,V3=THREE.Vector3;
+ const V=L3.viewer($('stage'),{yaw:0,pitch:.6,dist:18.5,target:[-.5,.2,.4],minDist:3,maxDist:28,shadows:true,exposure:1.05});
+ if(V.fail)return null;
+ L3.light(V,{key:2.6,hemi:.55,pos:[-4,9,7],extent:10,far:40});
+ $('zi').onclick=()=>V.zoom(.85);$('zo').onclick=()=>V.zoom(1.18);
+ const sc=V.scene;let rs=5;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
+ const mesh=(g,m,p,o={})=>{const me=new THREE.Mesh(g,m);me.position.set(...p);if(o.r)me.rotation.set(...o.r);me.castShadow=o.cast!==false;me.receiveShadow=true;(o.parent||sc).add(me);if(o.pick!=null)me.userData.pick=o.pick;return me;};
+ const noise=(base,a,rep)=>{const t=L3.noise(256,256,base,a,Math.floor(rnd()*999)+1);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);}return t;};
+ const concrete=L3.std('#ffffff',{map:noise('#b8b6b0',.12,[6,3]),roughness:.9});
+ const metal=L3.std('#c8ccd4',{metalness:1,roughness:.3}),pvc=L3.phys('#d9dde3',{roughness:.35,clearcoat:.4}),blue=L3.phys('#2f6fd6',{roughness:.35,clearcoat:.5});
+ const glass=new THREE.MeshPhysicalMaterial({color:'#e9f6ff',roughness:.05,metalness:0,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false,clearcoat:1});
+ const mud='#7a5428',clear='#4fb6ee';const WC=['#7a5428','#86683a','#8f8a62','#7fb3bf','#66b8dc','#55b7ea','#4fb6ee'];
+ const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const wcol=c=>{const x=clp(c)*6,i=Math.min(5,Math.floor(x)),f=x-i,a=hx(WC[i]),b=hx(WC[i+1]);return new THREE.Color().setStyle('rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',')+')');};
+ // ground
+ mesh(new THREE.RoundedBoxGeometry(19,.3,6.4,4,.08),concrete,[0,-.15,0],{cast:false});
+ const grass=mesh(new THREE.PlaneGeometry(60,60),L3.std('#ffffff',{map:noise('#5f8a45',.2,[18,18]),roughness:1}),[0,-.31,0],{r:[-Math.PI/2,0,0],cast:false});
+ // river basin
+ const RX=-8.1;mesh(new THREE.BoxGeometry(2.2,.5,3.6),L3.std('#7d776c',{map:noise('#7d776c',.2,[2,2]),roughness:.95}),[RX,-.05,0],{cast:false});
+ const river=mesh(new THREE.PlaneGeometry(1.9,3.3,24,24),L3.phys(mud,{roughness:.15,clearcoat:.8,transparent:true,opacity:.92}),[RX,.18,0],{r:[-Math.PI/2,0,0],cast:false});
+ const branch=mesh(new THREE.CylinderGeometry(.04,.06,1.1,8),L3.std('#5a3a1e',{roughness:.9}),[RX+.2,.22,.5],{r:[0,0,Math.PI/2.2]});
+ for(let i=0;i<7;i++)mesh(new THREE.DodecahedronGeometry(.08+rnd()*.08),L3.std('#8f8a80',{roughness:.9}),[RX-.6+rnd()*1.2,.2,-1.2+rnd()*2.4]);
+ for(let i=0;i<10;i++){const lf=mesh(new THREE.CircleGeometry(.07,6),L3.std(rnd()>.5?'#6b8a2e':'#a0772e',{side:THREE.DoubleSide}),[RX-.8+rnd()*1.6,.19,-1.5+rnd()*3],{r:[-Math.PI/2,0,rnd()*6]});lf.userData.float=rnd()*6;}
+ // pump
+ const PX=-6.4;mesh(new THREE.RoundedBoxGeometry(1,.2,.8,3,.04),metal,[PX,.1,0]);
+ const motor=mesh(new THREE.CylinderGeometry(.32,.32,.7,32),blue,[PX,.55,0],{r:[0,0,Math.PI/2],pick:'pump'});
+ const fan=new THREE.Group();fan.position.set(PX-.38,.55,0);sc.add(fan);
+ for(let k=0;k<5;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.02,.24,.07),metal);b.position.y=.12;const g=new THREE.Group();g.rotation.x=k/5*Math.PI*2;g.add(b);fan.add(g);}
+ const pipe=(pts,r=.09,mat=pvc)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>new V3(...q)),false,'catmullrom',.08),Math.max(20,pts.length*16),r,14,false),mat.clone());m.castShadow=true;sc.add(m);return m;};
+ // tanks
+ const TX=i=>-4.75+1.9*i,TW=1.5,TD=1.5,TH=1.7,WL=1.3;
+ const tanks=[];
+ ST.forEach((s,i)=>{const g=new THREE.Group();g.position.x=TX(i);sc.add(g);
+  const floor=mesh(new THREE.BoxGeometry(TW,.08,TD),L3.std('#9aa0aa',{roughness:.7}),[0,.04,0],{parent:g,pick:i});
+  const walls=mesh(new THREE.BoxGeometry(TW,TH,TD),glass,[0,TH/2,0],{parent:g,cast:false,pick:i});walls.renderOrder=2;
+  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(TW,TH,TD)),new THREE.LineBasicMaterial({color:'#566070'}));edges.position.y=TH/2;g.add(edges);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.1,.02,6,4),metal);
+  const plate=mesh(new THREE.BoxGeometry(TW*.6,.22,.02),L3.std(s.c,{roughness:.5}),[0,TH*.15,TD/2+.02],{parent:g,pick:i});
+  const water=mesh(new THREE.BoxGeometry(TW-.06,1,TD-.06),new THREE.MeshPhysicalMaterial({color:wcol(CL[i+1]),roughness:.25,transparent:true,opacity:.85,depthWrite:false,clearcoat:.25}),[0,.5,0],{parent:g,cast:false,pick:i});water.renderOrder=1;water.scale.y=.001;
+  tanks.push({g,water,x:TX(i),fx:{}});});
+ // stage contents
+ // 1 screening: metal bars + trapped stones and a branch
+ {const t=tanks[0];for(let k=0;k<9;k++)mesh(new THREE.CylinderGeometry(.025,.025,TH-.1,10),metal,[.15,TH/2,-.64+k*.16],{parent:t.g,pick:0});
+  mesh(new THREE.CylinderGeometry(.03,.03,TD-.1,8),metal,[.15,TH-.2,0],{parent:t.g,r:[Math.PI/2,0,0]});
+  t.fx.trash=[];for(let k=0;k<6;k++)t.fx.trash.push(mesh(new THREE.DodecahedronGeometry(.07+rnd()*.06),L3.std('#8f8a80',{roughness:.9}),[-.05,.15+rnd()*.2,-.5+rnd()],{parent:t.g,pick:0}));
+  t.fx.trash.push(mesh(new THREE.CylinderGeometry(.03,.04,.8,8),L3.std('#5a3a1e',{roughness:.9}),[-.02,.6,0],{parent:t.g,r:[Math.PI/2,0,.3],pick:0}));}
+ // 2 coagulation-flocculation: paddle mixer, flocs, sludge
+ {const t=tanks[1];const shaft=new THREE.Group();shaft.position.set(0,TH,0);t.g.add(shaft);
+  mesh(new THREE.CylinderGeometry(.03,.03,1.3,10),metal,[0,-.6,0],{parent:shaft});mesh(new THREE.BoxGeometry(.7,.18,.03),metal,[0,-1.1,0],{parent:shaft});
+  mesh(new THREE.CylinderGeometry(.14,.14,.25,20),blue,[0,.12,0],{parent:shaft});t.fx.shaft=shaft;
+  t.fx.flocs=[];for(let k=0;k<34;k++){const f=mesh(new THREE.IcosahedronGeometry(.035+rnd()*.03,0),L3.std('#cdb985',{roughness:.9}),[(rnd()-.5)*1.2,0,(rnd()-.5)*1.2],{parent:t.g,cast:false,pick:1});f.userData.s=rnd();t.fx.flocs.push(f);}
+  t.fx.sludge=mesh(new THREE.BoxGeometry(TW-.08,1,TD-.08),L3.std('#6f5430',{map:noise('#6f5430',.25),roughness:1}),[0,.08,0],{parent:t.g,cast:false,pick:1});t.fx.sludge.scale.y=.001;}
+ // 3 sand filter: gravel + fine sand
+ {const t=tanks[2];mesh(new THREE.BoxGeometry(TW-.06,.18,TD-.06),L3.std('#ffffff',{map:noise('#77736b',.35),roughness:1}),[0,.17,0],{parent:t.g,pick:2});
+  mesh(new THREE.BoxGeometry(TW-.06,.38,TD-.06),L3.std('#ffffff',{map:noise('#dcc68c',.22),roughness:1}),[0,.45,0],{parent:t.g,pick:2});}
+ // 4 ozone: diffuser and bubbles
+ {const t=tanks[3];mesh(new THREE.CylinderGeometry(.5,.5,.05,32),L3.std('#e8eef2',{roughness:.5}),[0,.12,0],{parent:t.g,pick:3});
+  const bm=new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:0,transparent:true,opacity:.55,clearcoat:1});
+  t.fx.bub=[];for(let k=0;k<40;k++){const b=mesh(new THREE.SphereGeometry(.02+rnd()*.025,10,8),bm,[(rnd()-.5)*.9,0,(rnd()-.5)*.9],{parent:t.g,cast:false,pick:3});b.userData.s=rnd();t.fx.bub.push(b);}
+  pipe([[TX(3)+.55,TH+.3,-.55],[TX(3)+.55,TH+.1,-.55],[TX(3)+.55,.2,-.55],[TX(3)+.3,.13,-.3]],.04,metal);
+  mesh(new THREE.CylinderGeometry(.18,.18,.55,20),L3.phys('#59b4e6',{roughness:.3,clearcoat:.5}),[TX(3)+.55,TH+.55,-.55]);}
+ // 5 activated carbon granules
+ {const t=tanks[4];mesh(new THREE.BoxGeometry(TW-.06,.45,TD-.06),L3.std('#ffffff',{map:noise('#26252a',.4),roughness:.95}),[0,.3,0],{parent:t.g,pick:4});
+  const cm=L3.std('#2b2a2f',{roughness:.85});for(let k=0;k<70;k++)mesh(new THREE.DodecahedronGeometry(.035+rnd()*.03),cm,[(rnd()-.5)*1.3,.54+rnd()*.03,(rnd()-.5)*1.3],{parent:t.g,cast:false,pick:4});}
+ // 6 chlorine: feeder with tablets
+ {const t=tanks[5];mesh(new THREE.CylinderGeometry(.2,.2,.5,24),L3.phys('#f4f6f8',{roughness:.3,clearcoat:.6}),[0,TH+.3,0],{parent:t.g,pick:5});
+  mesh(new THREE.ConeGeometry(.2,.2,24),L3.phys('#f4f6f8',{roughness:.3}),[0,TH-.05,0],{parent:t.g,r:[Math.PI,0,0],pick:5});
+  t.fx.tabs=[];for(let k=0;k<4;k++){const tb=mesh(new THREE.CylinderGeometry(.06,.06,.03,16),L3.std('#ffffff',{roughness:.4}),[0,TH,0],{parent:t.g,pick:5});tb.userData.s=k/4;tb.visible=false;t.fx.tabs.push(tb);}}
+ // pipes
+ const inlet=pipe([[RX+.6,.15,.0],[PX-.6,.2,0],[PX-.45,.55,0]],.08);const up=pipe([[PX+.35,.55,0],[PX+.75,.6,0],[PX+.85,TH+.2,0],[TX(0)-.6,TH+.2,0],[TX(0)-.5,TH-.1,0]],.08);
+ const links=[];for(let i=0;i<5;i++)links.push(pipe([[TX(i)+.6,WL,0],[TX(i)+.95,WL+.05,0],[TX(i+1)-.6,WL,0]],.07));
+ // outlet: tap and glass
+ const OX=TX(5)+.75;const out=pipe([[OX,.4,0],[OX+.8,.4,0],[OX+1,.4,0],[OX+1,1.25,0],[OX+1.35,1.3,0],[OX+1.45,1.15,0]],.07,metal);
+ mesh(new THREE.BoxGeometry(.6,.6,.6),L3.std('#aab0b8',{roughness:.8}),[OX+1.45,.3,0]);
+ const cup=mesh(new THREE.CylinderGeometry(.17,.14,.42,32,1,true),new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.03,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false,clearcoat:1}),[OX+1.45,.81,0],{cast:false});
+ const cupW=mesh(new THREE.CylinderGeometry(.155,.135,1,32),new THREE.MeshPhysicalMaterial({color:clear,roughness:.05,transparent:true,opacity:.6,clearcoat:1}),[OX+1.45,.62,0],{cast:false});cupW.scale.y=.001;
+ const stream=mesh(new THREE.CylinderGeometry(.025,.025,1,10),new THREE.MeshPhysicalMaterial({color:clear,roughness:.05,transparent:true,opacity:.7}),[OX+1.45,.9,0],{cast:false});stream.visible=false;
+ // interaction
+ V.onPick=h=>{if(!h)return;const k=h.pick.userData.pick;if(k==='pump')go(goal+1);else if(typeof k==='number')choose(k);};
+ let focusI=null;
+ const api={focus(i){focusI=i;V.fly({target:[TX(i),.8,0],dist:5.2});}};
+ const tmp=new V3();
+ V.onFrame((dt,t)=>{
+  const run=goal>0&&p<6.01;
+  fan.rotation.x+=dt*(run?18:0);
+  // river surface
+  const pa=river.geometry.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i);pa.setZ(i,Math.sin(x*6+t*2)*.012+Math.cos(y*5+t*1.6)*.012);}pa.needsUpdate=true;river.geometry.computeVertexNormals();
+  sc.children.forEach(o=>{if(o.userData.float!=null)o.position.y=.19+Math.sin(t*1.5+o.userData.float)*.01;});
+  // pipes carry water of the right colour
+  const wet=(m,on,c)=>{m.material.color.copy(on?wcol(c):new THREE.Color('#d9dde3'));};
+  wet(inlet,goal>0,0);wet(up,goal>0,0);links.forEach((m,i)=>wet(m,p>i+.95,CL[i+1]));
+  tanks.forEach((tk,i)=>{const lv=clp(p-i),h=Math.max(.001,lv*WL);tk.water.scale.y=h;tk.water.position.y=.08+h/2;tk.water.visible=lv>.01;
+   tk.water.material.color.copy(wcol(CL[i]+(CL[i+1]-CL[i])*clp((p-i-.3)/.7)));tk.water.material.opacity=.88-.4*CL[i+1];
+   tk.g.children.forEach(c=>{if(c.material&&c.material.emissive&&c!==tk.water){c.material.emissive.set(focusI===i?'#ff7a30':'#000');c.material.emissiveIntensity=focusI===i?.18:0;}});
+   const lab=(i+1)+' · '+L(ST[i].n);V.label('T'+i,lab,tmp.set(tk.x,TH+.75,0).clone(),{hidden:!names,cls:goal===i+1||focusI===i?'hot':'dark',onClick:()=>choose(i)});});
+  // fx
+  const T1=tanks[1].fx,lv1=clp(p-1);T1.shaft.rotation.y+=dt*(lv1>.05&&!EP.calm?3:lv1>.05?1:0);
+  T1.flocs.forEach(f=>{f.visible=lv1>.2;const u=(t*.12+f.userData.s)%1;f.position.y=.12+(1-u)*Math.max(.1,lv1*WL-.15);});
+  T1.sludge.scale.y=Math.max(.001,clp((p-1.3)/2)*.14);T1.sludge.position.y=.08+T1.sludge.scale.y/2;
+  tanks[0].fx.trash.forEach(m=>m.visible=p>.15);
+  const lv3=clp(p-3);tanks[3].fx.bub.forEach(b=>{b.visible=lv3>.1&&p<6.01||lv3>.1;const u=(t*.45+b.userData.s)%1;b.position.y=.15+u*Math.max(.05,lv3*WL-.2);});
+  tanks[5].fx.tabs.forEach(tb=>{tb.visible=goal>=6&&p>5.05;const u=(t*.4+tb.userData.s)%1;tb.position.y=TH-.15-u*(TH-.3);tb.rotation.x=u*4;});
+  const cl=clp((p-5.6)/.4);cupW.scale.y=Math.max(.001,cl*.38);cupW.position.y=.61+cupW.scale.y/2;stream.visible=cl>0&&cl<1;if(stream.visible){const top=1.12,bot=.61+cupW.scale.y;stream.scale.y=top-bot;stream.position.y=(top+bot)/2;}
+  V.label('river',T('river'),new V3(RX,.75,0),{hidden:!names,cls:goal===0?'hot':'dark'});V.label('pump',T('pumpN'),new V3(PX,1.15,0),{hidden:!names,cls:goal>0&&p<1?'hot':'dark',onClick:()=>go(goal+1)});
+  V.label('glass',T('glass'),new V3(OX+1.45,1.25,0),{hidden:!names||cl<=0,cls:'hot'});
+ });
+ return api;
+}
+});
+</script>
+</body>
+</html>

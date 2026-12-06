@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="EduPlay 3D">
+  <defs>
+    <linearGradient id="epb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7B63F0"/><stop offset="1" stop-color="#4B33C9"/></linearGradient>
+  </defs>
+  <path d="M14 104 Q64 96 118 104" fill="none" stroke="#FF7A30" stroke-width="6" stroke-linecap="round"/>
+  <path d="M41 89 C24 94 13 81 17 68 C21 55 39 56 39 68 C39 77 28 77 28 69" fill="none" stroke="url(#epb)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M54 90 L51 101 M86 86 L90 101" stroke="#4B33C9" stroke-width="7" stroke-linecap="round"/>
+  <path d="M34 89 C34 68 52 54 72 54 C86 54 96 60 101 70 C97 84 81 93 62 93 C50 93 40 93 34 89 Z" fill="url(#epb)"/>
+  <path d="M41 89 C57 93 83 90 98 74" fill="none" stroke="#FFB27A" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="57" cy="67" r="3.2" fill="#FF7A30"/><circle cx="68" cy="62" r="2.6" fill="#FFB27A"/><circle cx="48" cy="76" r="2.6" fill="#FFB27A"/><circle cx="79" cy="66" r="2.2" fill="#FF7A30"/>
+  <path d="M77 60 C80 44 97 35 110 45 C118 51 117 62 109 67 C101 71 88 71 79 66 Z" fill="url(#epb)"/>
+  <path d="M104 62 Q110 62 114 57" fill="none" stroke="#1B1550" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="96" cy="53" r="10" fill="#9C8BF5"/><circle cx="96" cy="53" r="6.6" fill="#fff"/><circle class="ep-pupil" cx="98" cy="53" r="3.3" fill="#1B1550"/><circle cx="99.2" cy="51.6" r="1.1" fill="#fff"/>
+  <g transform="rotate(-10 100 38)">
+    <path d="M90 39 L90 45 Q101 50 112 45 L112 39 Z" fill="#2A2170"/>
+    <path d="M81 36 L101 27 L121 36 L101 45 Z" fill="#1B1550"/>
+    <path d="M101 36 L116 39 L116 48" fill="none" stroke="#FF7A30" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="116" cy="50" r="2.8" fill="#FF7A30"/>
+  </g>
+</svg>

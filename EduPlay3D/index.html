@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduPlay 3D</title>
+<link rel="icon" href="assets/logo.svg">
+<script src="assets/eduplay.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--ep-bg,#F3F0FF);color:#1B1550;font:16px/1.65 "Readex Pro",system-ui,"Segoe UI",Tahoma,sans-serif}
+a{color:inherit}
+.wrap{max-width:1180px;margin:auto;padding:0 max(4vw,16px)}
+h1,h2,h3{line-height:1.2;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}
+.lead{color:#5E5A7A;font-size:17px;max-width:64ch}
+section{padding:clamp(36px,6vw,72px) 0}
+.hero{background:radial-gradient(120% 90% at 85% 0%,#7B63F0 0,#4B33C9 45%,#1B1550 100%);color:#fff;padding:clamp(40px,7vw,90px) 0 clamp(60px,8vw,110px);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:30px;align-items:center}
+.hero h1{font-size:clamp(36px,5.6vw,64px);letter-spacing:-.01em}
+.hero h1 span{color:#FFB27A}
+.hero p{font-size:clamp(17px,1.6vw,20px);opacity:.92;max-width:52ch;margin:18px 0 26px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;border:0;font:600 17px/1 "Readex Pro",system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.o{background:#FF7A30;color:#fff;box-shadow:0 10px 24px -10px #ff7a30}
+.btn.w{background:#ffffff1f;color:#fff;border:1.5px solid #ffffff55}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:30px}
+.stats b{display:block;font-size:30px;color:#FFB27A}.stats span{opacity:.85;font-size:14px}
+.mascot{position:relative;display:grid;place-items:center}
+.mascot .disc{width:min(380px,80vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0,#E9E4FF 55%,#c9bdfd 100%);display:grid;place-items:center;box-shadow:0 30px 80px -30px #000a}
+.mascot img{width:78%;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
+.bubble{position:absolute;top:4%;inset-inline-start:0;background:#fff;color:#1B1550;border-radius:20px;padding:12px 16px;font-weight:600;box-shadow:0 14px 30px -14px #000a;max-width:230px;cursor:pointer}
+.bubble::after{content:"";position:absolute;bottom:-8px;inset-inline-end:40px;width:16px;height:16px;background:#fff;transform:rotate(45deg)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+.step{background:#fff;border:1px solid #E3DDFB;border-radius:22px;padding:20px}
+.step i{font-style:normal;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#F3F0FF;font-size:24px;margin-bottom:10px}
+.step b{font-size:19px;display:block}.step p{margin:4px 0 0;color:#5E5A7A;font-size:15px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 6px}
+.filters .lbl{font-weight:600;color:#5E5A7A;font-size:14px;margin-inline-end:4px}
+.chip{border:1.5px solid #E3DDFB;background:#fff;color:#1B1550;border-radius:999px;min-height:42px;padding:0 15px;font:500 15px/1.2 "Readex Pro",system-ui,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:#1B1550;color:#fff;border-color:#1B1550}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
+.card{background:#fff;border:1px solid #E3DDFB;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px #1b1550}
+.card .top{height:112px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;color:#fff}
+.card .top .ic{font-size:54px;filter:drop-shadow(0 6px 10px #0004)}
+.card .top .lv{background:#ffffffee;color:#1B1550;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.card.pc .top{background:linear-gradient(135deg,#FF7A30,#f0b04a)}
+.card.svt .top{background:linear-gradient(135deg,#14895A,#4fc38a)}
+.card.sci .top{background:linear-gradient(135deg,#4B33C9,#7B63F0)}.card.hg .top{background:linear-gradient(135deg,#8A4B22,#E2A93B)}
+.card.tool .top{background:linear-gradient(135deg,#1B1550,#4B33C9)}
+.card .bd{padding:16px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .sb{font-size:13px;color:#5E5A7A;font-weight:600}
+.card h3{font-size:21px}
+.card p{margin:0;color:#5E5A7A;font-size:15px;flex:1}
+.card .go{margin-top:10px;color:#4B33C9;font-weight:700}
+.empty{color:#5E5A7A;padding:20px 0}
+.edu{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:center;background:#fff;border:1px solid #E3DDFB;border-radius:28px;padding:clamp(20px,4vw,40px)}
+.edu img{width:100%}
+.edu ul{margin:12px 0 18px;padding-inline-start:20px;color:#3d3866}
+.edu .btn{background:#4B33C9;color:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:20px;overflow:hidden;margin-top:16px;font-size:15px}
+th,td{padding:12px 14px;text-align:start;border-bottom:1px solid #E3DDFB;vertical-align:top}
+th{background:#1B1550;color:#fff;font-weight:600}
+td a{color:#4B33C9;font-weight:600;text-decoration:none}
+.note{color:#5E5A7A;font-size:14px;margin-top:10px}
+.calmbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:18px}
+.calmbox div{background:#fff;border:1px solid #E3DDFB;border-radius:22px;padding:20px}
+footer{background:#1B1550;color:#d9d3ff;padding:34px 0 110px;font-size:15px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer b{color:#fff}
+@media(max-width:860px){.hero .wrap,.edu{grid-template-columns:1fr}.mascot{order:-1}.mascot .disc{width:min(260px,70vw)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.calmbox{grid-template-columns:1fr}.edu img{max-width:160px}}
+@media(max-width:600px){.tbl thead{display:none}.tbl tr{display:grid;padding:8px 0;border-bottom:1px solid #E3DDFB}.tbl td{border:0;padding:3px 14px}}
+</style>
+</head>
+<body>
+<section class="hero">
+ <div class="wrap">
+  <div>
+   <h1 data-th="h1"></h1>
+   <p data-t="sub"></p>
+   <div class="cta"><a class="btn o" href="#labs" data-t="cta1"></a><button class="btn w" id="askEdu">🦎 <span data-t="cta2"></span></button></div>
+   <div class="stats"><div><b id="nLabs">9</b><span data-t="st1"></span></div><div><b>3</b><span data-t="st2"></span></div><div><b>4</b><span data-t="st3"></span></div></div>
+  </div>
+  <div class="mascot"><div class="disc"><img src="assets/logo.svg" alt="Edu"></div><div class="bubble" id="bub" data-t="bub"></div></div>
+ </div>
+</section>
+
+<section><div class="wrap">
+ <h2 data-t="howT"></h2><p class="lead" data-t="howL"></p>
+ <div class="steps">
+  <div class="step"><i>👀</i><b data-t="s1"></b><p data-t="s1d"></p></div>
+  <div class="step"><i>✋</i><b data-t="s2"></b><p data-t="s2d"></p></div>
+  <div class="step"><i>📏</i><b data-t="s3"></b><p data-t="s3d"></p></div>
+  <div class="step"><i>💡</i><b data-t="s4"></b><p data-t="s4d"></p></div>
+ </div>
+</div></section>
+
+<section id="labs" style="padding-top:0"><div class="wrap">
+ <h2 data-t="labsT"></h2><p class="lead" data-t="labsL"></p>
+ <div class="filters" id="fl"></div>
+ <div class="filters" id="fs"></div>
+ <div class="grid" id="grid"></div>
+ <h2 style="margin-top:44px" data-t="toolsT"></h2>
+ <div class="grid" id="tools"></div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+ <div class="edu"><img src="assets/logo.svg" alt=""><div><h2 data-t="eduT"></h2><p class="lead" data-t="eduL"></p>
+  <ul><li data-t="e1"></li><li data-t="e2"></li><li data-t="e3"></li><li data-t="e4"></li></ul>
+  <button class="btn" id="askEdu2">🦎 <span data-t="cta2"></span></button></div></div>
+</div></section>
+
+<section style="padding-top:0" id="curri"><div class="wrap">
+ <h2 data-t="curT"></h2><p class="lead" data-t="curL"></p>
+ <table class="tbl"><thead><tr><th data-t="c1"></th><th data-t="c2"></th><th data-t="c3"></th><th data-t="c4"></th></tr></thead><tbody id="cur"></tbody></table>
+ <p class="note" data-t="curN"></p>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+ <h2 data-t="allT"></h2>
+ <div class="calmbox"><div><h3>🌿 <span data-t="calmT"></span></h3><p data-t="calmD"></p><button class="chip ep-calm-b" id="calmBtn" aria-pressed="false" data-t="calmB"></button></div><div><h3>🌍 <span data-t="langT"></span></h3><p data-t="langD"></p></div></div>
+</div></section>
+
+<footer><div class="wrap"><div><b>EduPlay 3D</b> · <span data-t="by"></span></div><div data-t="motto"></div></div></footer>
+
+<script>
+EP.text({
+ h1:{ar:'العلوم بين يديك،<br><span>بالأبعاد الثلاثة</span>',fr:'Les sciences entre tes mains,<br><span>en 3D</span>',en:'Science in your hands,<br><span>in 3D</span>'},
+ sub:{ar:'مختبرات تفاعلية تتبع المقرر المغربي، تعمل في المتصفح بلا تثبيت. شاهد، تفاعل، قِس، ثم افهم.',fr:'Des labos interactifs alignés sur les programmes marocains, dans le navigateur et sans installation. Observe, manipule, mesure, comprends.',en:'Interactive labs that follow the Moroccan curriculum, right in the browser with nothing to install. Watch, interact, measure, understand.'},
+ cta1:{ar:'ابدأ التجربة',fr:'Commencer',en:'Start exploring'},cta2:{ar:'اسأل إيدو',fr:'Demande à Edu',en:'Ask Edu'},
+ st1:{ar:'مختبرات',fr:'labos',en:'labs'},st2:{ar:'لغات: ع · FR · EN',fr:'langues : ع · FR · EN',en:'languages: ع · FR · EN'},st3:{ar:'مستويات: ابتدائي و1، 2، 3 إعدادي',fr:'niveaux : primaire, 1AC, 2AC, 3AC',en:'levels: primary, 1AC, 2AC, 3AC'},
+ bub:{ar:'أنا إيدو! اسألني عن أي درس 👋',fr:'Je suis Edu ! Pose-moi une question 👋',en:'I’m Edu! Ask me about any lesson 👋'},
+ howT:{ar:'كل درس في أربع خطوات',fr:'Chaque leçon en quatre étapes',en:'Every lesson in four steps'},
+ howL:{ar:'نتعلم العلوم كما يتعلمها العلماء: بالملاحظة والتجريب والقياس.',fr:'On apprend les sciences comme les scientifiques : en observant, en expérimentant, en mesurant.',en:'We learn science the way scientists do: by observing, experimenting and measuring.'},
+ s1:{ar:'شاهد',fr:'Observe',en:'Watch'},s1d:{ar:'أدر المجسّم واكتشف أجزاءه وطبقاته.',fr:'Fais tourner la maquette, découvre ses parties et ses couches.',en:'Turn the model and discover its parts and layers.'},
+ s2:{ar:'تفاعل',fr:'Manipule',en:'Interact'},s2d:{ar:'حرّك المنزلقات واضغط الأزرار لتغيّر التجربة.',fr:'Bouge les curseurs et les boutons pour changer l’expérience.',en:'Move sliders and press buttons to change the experiment.'},
+ s3:{ar:'قِس',fr:'Mesure',en:'Measure'},s3d:{ar:'احفظ القياسات وارسم المنحنى واحسب الثابت.',fr:'Enregistre les mesures, trace la courbe, calcule la constante.',en:'Save measurements, plot the graph, work out the constant.'},
+ s4:{ar:'افهم',fr:'Comprends',en:'Understand'},s4d:{ar:'لخّص ما تعلمته واختبر نفسك.',fr:'Résume ce que tu as appris et teste-toi.',en:'Sum up what you learned and test yourself.'},
+ labsT:{ar:'المختبرات',fr:'Les labos',en:'The labs'},labsL:{ar:'اختر مستواك أو مادتك. كل الدروس من البرامج الرسمية المغربية.',fr:'Choisis ton niveau ou ta matière. Toutes les leçons viennent des programmes officiels marocains.',en:'Pick your level or subject. Every lesson comes from the official Moroccan programmes.'},
+ lvl:{ar:'المستوى:',fr:'Niveau :',en:'Level:'},sbj:{ar:'المادة:',fr:'Matière :',en:'Subject:'},all:{ar:'الكل',fr:'Tous',en:'All'},
+ open:{ar:'افتح المختبر ←',fr:'Ouvrir le labo →',en:'Open the lab →'},openT:{ar:'افتح الأداة ←',fr:'Ouvrir l’outil →',en:'Open the tool →'},
+ none:{ar:'لا يوجد مختبر لهذا الاختيار بعد.',fr:'Pas encore de labo pour ce choix.',en:'No lab for this choice yet.'},
+ toolsT:{ar:'أدوات للتلميذ والأستاذ',fr:'Outils pour l’élève et l’enseignant',en:'Tools for students and teachers'},tool:{ar:'أداة',fr:'Outil',en:'Tool'},
+ eduT:{ar:'إيدو، مرشدك في الموقع',fr:'Edu, ton guide sur le site',en:'Edu, your guide on the site'},
+ eduL:{ar:'الحرباء صاحب قبعة التخرج موجود في كل صفحة، في الزاوية السفلى. اضغط عليه واسأله.',fr:'Le caméléon au chapeau de diplômé est sur chaque page, en bas de l’écran. Appuie dessus et pose ta question.',en:'The chameleon in the graduation cap sits on every page, at the bottom of the screen. Tap him and ask.'},
+ e1:{ar:'يقترح الدروس المناسبة لمستواك.',fr:'Il propose les leçons de ton niveau.',en:'He suggests lessons for your level.'},
+ e2:{ar:'يشرح المختبر الذي أنت فيه ومفاهيم الدرس.',fr:'Il explique le labo où tu es et les notions de la leçon.',en:'He explains the lab you are in and the key ideas.'},
+ e3:{ar:'يطرح عليك أسئلة سريعة ليختبرك.',fr:'Il te pose des questions éclair.',en:'He quizzes you with quick questions.'},
+ e4:{ar:'يتكلم ويسمع بالعربية والفرنسية والإنجليزية، ويعمل بلا إنترنت.',fr:'Il parle et écoute en arabe, français et anglais, et marche hors ligne.',en:'He speaks and listens in Arabic, French and English, and works offline.'},
+ curT:{ar:'مطابق للمقرر المغربي',fr:'Aligné sur les programmes marocains',en:'Aligned with the Moroccan curriculum'},
+ curL:{ar:'لكل مختبر مستواه ووحدته في البرنامج الرسمي، ليستعمله الأستاذ مباشرة في القسم.',fr:'Chaque labo a son niveau et son chapitre du programme officiel, pour l’utiliser directement en classe.',en:'Each lab has its level and unit in the official programme, so teachers can use it straight away.'},
+ c1:{ar:'المختبر',fr:'Labo',en:'Lab'},c2:{ar:'المستوى',fr:'Niveau',en:'Level'},c3:{ar:'المادة',fr:'Matière',en:'Subject'},c4:{ar:'الوحدة',fr:'Chapitre',en:'Unit'},
+ curN:{ar:'لم نُدرج دروس الباكالوريا المعقدة (البندول، المقذوفات، قانون نيوتن الثاني، قوانين كبلر) ولا المواضيع الخارجة عن المقرر.',fr:'Les leçons complexes du bac (pendule, projectiles, 2e loi de Newton, lois de Kepler) et les sujets hors programme ne sont pas inclus.',en:'Complex baccalaureate topics (pendulum, projectiles, Newton’s second law, Kepler’s laws) and off-curriculum topics are not included.'},
+ allT:{ar:'مصمّم لكل الأطفال',fr:'Pensé pour tous les enfants',en:'Designed for every child'},
+ calmT:{ar:'الوضع الهادئ',fr:'Le mode calme',en:'Calm mode'},calmD:{ar:'حركة أقل وألوان أهدأ، لأطفال طيف التوحد ولكل من يتعبه الضوء والحركة. يبقى مفعّلًا في كل المختبرات.',fr:'Moins de mouvement et des couleurs douces, pour les enfants avec un TSA et tous ceux que l’agitation fatigue. Il reste actif dans tous les labos.',en:'Less motion and softer colours, for autistic children and anyone tired by busy screens. It stays on in every lab.'},calmB:{ar:'فعّل الوضع الهادئ',fr:'Activer le mode calme',en:'Turn on calm mode'},
+ langT:{ar:'ثلاث لغات',fr:'Trois langues',en:'Three languages'},langD:{ar:'العربية والفرنسية والإنجليزية، مع المصطلحات العلمية كما في الكتب المدرسية المغربية. غيّر اللغة من أعلى الصفحة.',fr:'Arabe, français et anglais, avec le vocabulaire scientifique des manuels marocains. Change de langue en haut de la page.',en:'Arabic, French and English, with the science words used in Moroccan textbooks. Switch language at the top of the page.'},
+ by:{ar:'من صنع SAHARAHUB، السمارة، المغرب',fr:'créé par SAHARAHUB, Smara, Maroc',en:'made by SAHARAHUB, Smara, Morocco'},
+ motto:{ar:'كل مشروع ينطلق من السمارة ويمضي أبعد',fr:'Chaque projet part de Smara et va plus loin',en:'Every project starts in Smara and goes further'}
+});
+addEventListener('ep:ready',()=>{
+ const L=EP.L, esc=EP.esc; let fl='all', fs='all';
+ document.getElementById('nLabs').textContent=EP.LABS.length;
+ const lvlName=l=>l.grade?L(EP.LVL[l.lvl])+' · '+L(l.grade):L(EP.LVL[l.lvl]);
+ function filters(){
+  document.getElementById('fl').innerHTML=`<span class="lbl">${EP.t('lvl')}</span>`+[['all',EP.t('all')],...Object.entries(EP.LVL).map(([k,v])=>[k,L(v)])].map(([k,t])=>`<button class="chip" data-fl="${k}" aria-pressed="${fl===k}">${esc(t)}</button>`).join('');
+  document.getElementById('fs').innerHTML=`<span class="lbl">${EP.t('sbj')}</span>`+[['all',EP.t('all')],...Object.entries(EP.SUBJ).map(([k,v])=>[k,L(v)])].map(([k,t])=>`<button class="chip" data-fs="${k}" aria-pressed="${fs===k}">${esc(t)}</button>`).join('');
+ }
+ function cards(){
+  const list=EP.LABS.filter(l=>(fl==='all'||l.lvl===fl)&&(fs==='all'||l.sub===fs));
+  document.getElementById('grid').innerHTML=list.length?list.map(l=>`<a class="card ${l.sub}" href="${l.href}"><div class="top"><span class="ic">${l.ico}</span><span class="lv">${esc(lvlName(l))}</span></div><div class="bd"><span class="sb">${esc(L(EP.SUBJ[l.sub]))}</span><h3>${esc(L(l.t))}</h3><p>${esc(L(l.d))}</p><span class="go">${EP.t('open')}</span></div></a>`).join(''):`<p class="empty">${EP.t('none')}</p>`;
+ }
+ filters();cards();
+ document.getElementById('tools').innerHTML=EP.TOOLS.map(l=>`<a class="card tool" href="${l.href}"><div class="top"><span class="ic">${l.ico}</span><span class="lv">${EP.t('tool')}</span></div><div class="bd"><h3>${esc(L(l.t))}</h3><p>${esc(L(l.d))}</p><span class="go">${EP.t('openT')}</span></div></a>`).join('');
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-fl]'),b=e.target.closest('[data-fs]');if(a){fl=a.dataset.fl;filters();cards();}if(b){fs=b.dataset.fs;filters();cards();}});
+ document.getElementById('cur').innerHTML=EP.LABS.map(l=>`<tr><td><a href="${l.href}">${l.ico} ${esc(L(l.t))}</a></td><td>${esc(lvlName(l))}</td><td>${esc(L(EP.SUBJ[l.sub]))}</td><td>${esc(L(l.u))}</td></tr>`).join('');
+ const ask=()=>EP.ask(EP.L(['أي درس يناسب مستواي؟','Quelle leçon pour mon niveau ?','Which lesson fits my level?']));
+ document.getElementById('askEdu').onclick=ask;document.getElementById('askEdu2').onclick=ask;document.getElementById('bub').onclick=ask;
+ const cb=document.getElementById('calmBtn');cb.setAttribute('aria-pressed',EP.calm);cb.onclick=()=>EP.setCalm(!EP.calm);
+});
+</script>
+</body>
+</html>

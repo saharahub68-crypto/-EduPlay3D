@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduPlay 3D · Cœur</title><link rel="icon" href="../assets/logo.svg">
+<script src="../assets/eduplay.js" data-page="heart"></script>
+<script src="../assets/lab.js"></script>
+<link rel="stylesheet" href="../assets/lab.css">
+<script src="../assets/vendor/three.min.js"></script>
+<script src="../assets/vendor/three-addons.js"></script>
+<script src="../assets/lab3d.js"></script>
+<script src="../assets/models/heart.js"></script>
+<style>
+#svg [data-id]{cursor:pointer}#svg [data-id]:hover{filter:brightness(1.08)}
+#svg .sel{stroke:#FF7A30!important;stroke-width:5!important}
+#svg text{font-family:"Readex Pro",system-ui,sans-serif;pointer-events:none}
+#heartG{transform-origin:400px 300px;transition:transform .12s}
+.trail li.on{background:#FF7A30;color:#fff;font-weight:600}
+.stage{min-height:620px}.stage .ro{bottom:40px}@media(max-width:940px){.stage{min-height:500px}}
+#v3{position:absolute;inset:0}
+.stage.light #v3{display:none}.stage.v3d #svg{display:none}
+.stage.v3d .tl .only2d,.stage.light .tl .only3d,.stage.light .hint{display:none}.stage.light .ro{bottom:10px}
+</style>
+</head>
+<body>
+<main class="lw">
+ <div class="lh"><span class="k" data-t="kick"></span><h1 data-t="title"></h1><p data-t="intro"></p></div>
+ <div class="lg">
+  <div class="stage v3d" id="stage">
+   <div id="v3"></div>
+   <svg id="svg" class="full" viewBox="0 0 800 650" preserveAspectRatio="xMidYMid meet" direction="ltr">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1B1550" opacity=".55"/></marker></defs>
+    <!-- lungs -->
+    <g data-id="lungs"><ellipse cx="300" cy="78" rx="92" ry="52" fill="#f6b8c3"/><ellipse cx="500" cy="78" rx="92" ry="52" fill="#f6b8c3"/>
+     <path d="M230 80q30-30 60 0t60 0M450 80q30-30 60 0t60 0M240 100q25-20 50 0t50 0M460 100q25-20 50 0t50 0" stroke="#e48a9c" stroke-width="2" fill="none"/></g>
+    <!-- body -->
+    <g data-id="body"><rect x="220" y="492" width="360" height="70" rx="22" fill="#ffe3c4" stroke="#f0b47a" stroke-width="2"/></g>
+    <!-- vessels -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="20" opacity=".9">
+     <path data-id="vc" d="M330 527H250V235H300" stroke="#8fa8e8"/>
+     <path data-id="pa" d="M300 350H190V100H215" stroke="#8fa8e8"/>
+     <path data-id="pv" d="M585 100H550V235H500" stroke="#f19aa0"/>
+     <path data-id="ao" d="M500 350H610V527H470" stroke="#f19aa0"/>
+    </g>
+    <path d="M240 350h20" stroke="#fff" stroke-width="26"/><path d="M300 350H190" stroke="#8fa8e8" stroke-width="20" data-id="pa"/>
+    <!-- heart -->
+    <g id="heartG">
+     <path d="M285 200Q285 185 300 185H500Q515 185 515 200V300Q515 400 400 445Q285 400 285 300Z" fill="#c9545f"/>
+     <rect data-id="ra" x="298" y="198" width="92" height="80" rx="16" fill="#6d8de0"/>
+     <path data-id="rv" d="M298 288H390V420Q330 395 298 330Z" fill="#4f6fd0"/>
+     <rect data-id="la" x="410" y="198" width="92" height="80" rx="16" fill="#ef6b73"/>
+     <path data-id="lv" d="M410 288H502V330Q470 395 410 430Z" fill="#d9434d"/>
+     <path d="M398 190V440" stroke="#9a3240" stroke-width="10"/>
+     <g stroke="#fff" stroke-width="5" stroke-linecap="round"><path id="vT" data-id="valve" d="M318 283H370"/><path id="vM" data-id="valve" d="M430 283H482"/></g>
+    </g>
+    <g stroke="#fff" stroke-width="5" stroke-linecap="round"><path id="vP" data-id="valve" d="M300 338V362"/><path id="vA" data-id="valve" d="M500 338V362"/></g>
+    <g id="parts"></g>
+    <g id="labels" font-size="15" font-weight="600" text-anchor="middle"></g>
+   </svg>
+   <div class="tl">
+    <div><div class="vsw"><button class="sb" id="v3b" aria-pressed="true">3D</button><button class="sb" id="v2b" aria-pressed="false" data-t="v2d"></button></div>
+     <button class="sb" id="lbl" aria-pressed="true" data-t="names"></button>
+     <button class="sb only3d" id="cut" aria-pressed="false" data-t="cut"></button>
+     <button class="sb only3d" id="lung" aria-pressed="true" data-t="lungB"></button>
+     <button class="sb" id="follow" aria-pressed="false" data-t="follow"></button></div>
+    <div><button class="sb" id="snd" aria-pressed="false" data-t="snd"></button><button class="sb" id="pause" data-t="pause"></button></div>
+   </div>
+   <div class="ro"><div><span data-t="rBpm"></span><b id="rB"></b><canvas id="ecg" width="300" height="76"></canvas></div><div><span data-t="rVol"></span><b id="rV"></b></div></div>
+   <div class="hint" id="hint" data-t="hint3d"></div>
+  </div>
+  <aside class="side">
+   <div class="tabs"><button data-tab="exp" data-t="tExp"></button><button data-tab="data" data-t="tData"></button><button data-tab="test" data-t="tTest"></button></div>
+   <div class="tab" id="tab-exp">
+    <div class="ctl"><label data-t="act"></label><div class="seg" id="acts"></div></div>
+    <div class="ctl"><label><span data-t="bpm"></span>: <output id="oB"></output></label><input type="range" id="bpm" min="50" max="180" value="72"></div>
+    <div class="info" id="info"></div>
+    <ol class="steps trail" id="trail" hidden></ol>
+    <div id="steps"></div>
+   </div>
+   <div class="tab" id="tab-data" hidden>
+    <p style="margin:0" data-t="dHelp"></p>
+    <div class="row"><button class="b o" id="save" data-t="save"></button><span class="msg" id="msg"></span></div>
+    <canvas class="ch" id="ch"></canvas>
+    <table class="dt"><thead><tr><th data-t="cAct"></th><th data-t="cBpm"></th><th data-t="cVol"></th></tr></thead><tbody id="tb"></tbody></table>
+    <p class="note" style="color:#5E5A7A;font-size:14px;margin:0" data-t="dNote"></p>
+   </div>
+   <div class="tab" id="tab-test" hidden><div id="quiz"></div></div>
+  </aside>
+ </div>
+ <h2 class="sec" data-t="remT"></h2>
+ <div class="learn">
+  <div><h3 data-t="c1t"></h3><p data-t="c1"></p></div>
+  <div><h3 data-t="c2t"></h3><p data-t="c2"></p></div>
+  <div><h3 data-t="c3t"></h3><p data-t="c3"></p></div>
+  <div><h3 data-t="c4t"></h3><p data-t="c4"></p></div>
+ </div>
+ <p class="credit" data-t="credit"></p>
+</main>
+<script>
+EP.text({
+ kick:{ar:'الثالثة إعدادي · علوم الحياة والأرض · وظائف التغذية',fr:'3AC · SVT · Fonctions de nutrition',en:'3AC · Life & Earth sciences · Nutrition'},
+ title:{ar:'القلب والدوران الدموي',fr:'Le cœur et la circulation sanguine',en:'The heart and blood circulation'},
+ intro:{ar:'القلب مضخة من أربعة تجاويف تدفع الدم في دورتين: دورة نحو الرئتين ليأخذ الأكسجين، ودورة نحو أعضاء الجسم ليوزّعه. المس أي جزء لتعرفه.',fr:'Le cœur est une pompe à quatre cavités qui envoie le sang dans deux circuits : vers les poumons pour prendre l’oxygène, puis vers les organes pour le distribuer. Touche une partie pour la découvrir.',en:'The heart is a four-chamber pump that sends blood round two loops: to the lungs to pick up oxygen, then to the organs to deliver it. Tap any part to learn about it.'},
+ names:{ar:'🏷️ الأسماء',fr:'🏷️ Noms',en:'🏷️ Names'},follow:{ar:'🔴 تتبّع قطرة دم',fr:'🔴 Suivre une goutte',en:'🔴 Follow a drop'},pause:{ar:'⏯️ إيقاف/تشغيل',fr:'⏯️ Pause',en:'⏯️ Pause'},
+ rBpm:{ar:'النبض',fr:'Pouls',en:'Pulse'},rVol:{ar:'الدم المدفوع',fr:'Sang pompé',en:'Blood pumped'},
+ tExp:{ar:'التجربة',fr:'Expérience',en:'Experiment'},tData:{ar:'المعطيات',fr:'Données',en:'Data'},tTest:{ar:'اختبار',fr:'Test',en:'Quiz'},
+ act:{ar:'ماذا يفعل صاحب هذا القلب؟',fr:'Que fait la personne ?',en:'What is the person doing?'},bpm:{ar:'عدد الدقات في الدقيقة',fr:'Battements par minute',en:'Beats per minute'},
+ dHelp:{ar:'اختر نشاطًا في تبويب «التجربة» ثم احفظ النبض هنا. قارن الراحة بالجهد.',fr:'Choisis une activité dans « Expérience », puis enregistre le pouls ici. Compare repos et effort.',en:'Pick an activity in “Experiment”, then save the pulse here. Compare rest and effort.'},
+ save:{ar:'📌 احفظ النبض',fr:'📌 Enregistrer le pouls',en:'📌 Save pulse'},saved:{ar:'حُفظ: {a}',fr:'Enregistré : {a}',en:'Saved: {a}'},
+ cAct:{ar:'النشاط',fr:'Activité',en:'Activity'},cBpm:{ar:'دقة/د',fr:'batt./min',en:'beats/min'},cVol:{ar:'لتر/د',fr:'L/min',en:'L/min'},
+ dNote:{ar:'في كل دقة يدفع البطين الأيسر حوالي 70 مل من الدم. عند الجهد تزيد الدقات فيصل الأكسجين أكثر إلى العضلات.',fr:'À chaque battement, le ventricule gauche envoie environ 70 mL de sang. À l’effort, le cœur accélère pour apporter plus d’O₂ aux muscles.',en:'Each beat the left ventricle pushes out about 70 mL of blood. During effort the heart speeds up to bring more oxygen to the muscles.'},
+ remT:{ar:'ما يجب أن أتذكره',fr:'À retenir',en:'Remember'},
+ c1t:{ar:'أربعة تجاويف',fr:'Quatre cavités',en:'Four chambers'},c1:{ar:'أذينان يستقبلان الدم وبطينان يدفعانه. الحاجز يفصل القلب الأيمن عن القلب الأيسر فلا يختلط الدم.',fr:'Deux oreillettes reçoivent le sang, deux ventricules l’envoient. La cloison sépare le cœur droit du cœur gauche : les sangs ne se mélangent pas.',en:'Two atria receive blood and two ventricles pump it out. A wall (septum) keeps the right and left sides apart, so blood does not mix.'},
+ c2t:{ar:'دوران مزدوج',fr:'Une double circulation',en:'Double circulation'},c2:{ar:'الدورة الصغرى: القلب ← الرئتان ← القلب. الدورة الكبرى: القلب ← أعضاء الجسم ← القلب.',fr:'Petite circulation : cœur → poumons → cœur. Grande circulation : cœur → organes → cœur.',en:'Pulmonary loop: heart → lungs → heart. Systemic loop: heart → organs → heart.'},
+ c3t:{ar:'شرايين وأوردة',fr:'Artères et veines',en:'Arteries and veins'},c3:{ar:'الشرايين تخرج من القلب (الأبهر والشريان الرئوي)، والأوردة تعود إليه (الوريدان الأجوفان والأوردة الرئوية). الصمامات تمنع رجوع الدم.',fr:'Les artères partent du cœur (aorte, artère pulmonaire), les veines y reviennent (veines caves, veines pulmonaires). Les valvules empêchent le reflux.',en:'Arteries leave the heart (aorta, pulmonary artery), veins return to it (venae cavae, pulmonary veins). Valves stop blood flowing back.'},
+ c4t:{ar:'دم غني وفقير بالأكسجين',fr:'Sang riche ou pauvre en O₂',en:'Oxygen-rich and oxygen-poor blood'},c4:{ar:'في الرئتين يأخذ الدم O₂ ويطرح CO₂ فيصبح أحمر قانيًا. في الأعضاء يعطي O₂ ويأخذ CO₂. (اللون الأزرق في الرسم اصطلاح فقط.)',fr:'Dans les poumons le sang prend l’O₂ et rejette le CO₂ : il devient rouge vif. Dans les organes, il cède l’O₂ et prend le CO₂. (Le bleu du dessin est une convention.)',en:'In the lungs blood takes in O₂ and gives off CO₂, turning bright red. In the organs it gives up O₂ and picks up CO₂. (Blue in the drawing is just a convention.)'}
+});
+const PART={
+ ra:{n:['الأذين الأيمن','Oreillette droite','Right atrium'],c:'#4f6fd0',f:['يستقبل الدم الفقير بالأكسجين القادم من الجسم عبر الوريدين الأجوفين.','Reçoit le sang pauvre en O₂ venant du corps par les veines caves.','Receives oxygen-poor blood from the body through the venae cavae.']},
+ rv:{n:['البطين الأيمن','Ventricule droit','Right ventricle'],c:'#4f6fd0',f:['يدفع الدم نحو الرئتين عبر الشريان الرئوي.','Envoie le sang vers les poumons par l’artère pulmonaire.','Pumps blood to the lungs through the pulmonary artery.']},
+ la:{n:['الأذين الأيسر','Oreillette gauche','Left atrium'],c:'#d9434d',f:['يستقبل الدم الغني بالأكسجين القادم من الرئتين عبر الأوردة الرئوية.','Reçoit le sang riche en O₂ venant des poumons par les veines pulmonaires.','Receives oxygen-rich blood from the lungs through the pulmonary veins.']},
+ lv:{n:['البطين الأيسر','Ventricule gauche','Left ventricle'],c:'#d9434d',f:['أقوى تجويف: جداره سميك ويدفع الدم إلى كل الجسم عبر الأبهر.','La cavité la plus puissante : sa paroi épaisse envoie le sang dans tout le corps par l’aorte.','The strongest chamber: its thick wall pumps blood to the whole body through the aorta.']},
+ vc:{n:['الوريدان الأجوفان','Les veines caves','The venae cavae'],c:'#4f6fd0',f:['أوردة كبيرة تعيد الدم من أعضاء الجسم إلى الأذين الأيمن.','De grosses veines qui ramènent le sang des organes vers l’oreillette droite.','Large veins bringing blood from the organs back to the right atrium.']},
+ pa:{n:['الشريان الرئوي','L’artère pulmonaire','The pulmonary artery'],c:'#4f6fd0',f:['ينقل الدم الفقير بالأكسجين من البطين الأيمن إلى الرئتين. هو شريان لأنه يخرج من القلب.','Conduit le sang pauvre en O₂ du ventricule droit aux poumons. C’est une artère car elle part du cœur.','Carries oxygen-poor blood from the right ventricle to the lungs. It is an artery because it leaves the heart.']},
+ pv:{n:['الأوردة الرئوية','Les veines pulmonaires','The pulmonary veins'],c:'#d9434d',f:['تعيد الدم الغني بالأكسجين من الرئتين إلى الأذين الأيسر.','Ramènent le sang riche en O₂ des poumons vers l’oreillette gauche.','Bring oxygen-rich blood from the lungs back to the left atrium.']},
+ ao:{n:['الأبهر','L’aorte','The aorta'],c:'#d9434d',f:['أكبر شريان في الجسم: يوزع الدم الغني بالأكسجين على كل الأعضاء.','La plus grosse artère : elle distribue le sang riche en O₂ à tous les organes.','The biggest artery: it delivers oxygen-rich blood to every organ.']},
+ lungs:{n:['الرئتان','Les poumons','The lungs'],c:'#e48a9c',f:['هنا يأخذ الدم الأكسجين O₂ ويتخلص من ثنائي أكسيد الكربون CO₂.','Ici le sang prend l’oxygène O₂ et rejette le dioxyde de carbone CO₂.','Here blood takes in oxygen O₂ and gets rid of carbon dioxide CO₂.']},
+ body:{n:['أعضاء الجسم','Les organes','The organs'],c:'#d98a3a',f:['في الشعيرات الدموية يعطي الدم الأكسجين والمغذيات للخلايا ويأخذ منها CO₂ والفضلات.','Dans les capillaires, le sang donne O₂ et nutriments aux cellules et reprend le CO₂ et les déchets.','In the capillaries blood gives cells oxygen and nutrients and takes away CO₂ and waste.']},
+ valve:{n:['الصمامات','Les valvules','The valves'],c:'#1B1550',f:['أبواب صغيرة تُفتح في اتجاه واحد فقط، فتمنع رجوع الدم إلى الوراء.','De petites portes qui ne s’ouvrent que dans un sens : le sang ne peut pas revenir en arrière.','Little doors that open one way only, so blood cannot flow backwards.']}
+};
+const ACTS=[[60,['نوم','Sommeil','Sleeping'],'😴'],[72,['راحة','Repos','Resting'],'🧍'],[100,['مشي','Marche','Walking'],'🚶'],[150,['جري','Course','Running'],'🏃']];
+const TRAIL=[['vc',['الجسم ← الوريد الأجوف','Corps → veine cave','Body → vena cava']],['ra',['الأذين الأيمن','Oreillette droite','Right atrium']],['rv',['البطين الأيمن','Ventricule droit','Right ventricle']],['pa',['الشريان الرئوي','Artère pulmonaire','Pulmonary artery']],['lungs',['الرئتان: + O₂','Poumons : + O₂','Lungs: + O₂']],['pv',['الأوردة الرئوية','Veines pulmonaires','Pulmonary veins']],['la',['الأذين الأيسر','Oreillette gauche','Left atrium']],['lv',['البطين الأيسر','Ventricule gauche','Left ventricle']],['ao',['الأبهر','Aorte','Aorta']],['body',['الأعضاء: − O₂','Organes : − O₂','Organs: − O₂']]];
+const STEPS=[['المس التجاويف الأربعة للقلب.','Touche les quatre cavités du cœur.','Tap the four chambers of the heart.'],['تتبّع قطرة دم في دورة كاملة.','Suis une goutte de sang sur un tour complet.','Follow a drop of blood round a full loop.'],['جد المكان الذي يأخذ فيه الدم الأكسجين.','Trouve où le sang prend l’oxygène.','Find where blood picks up oxygen.'],['اختر «جري»: ماذا يحدث للنبض؟','Choisis « Course » : que devient le pouls ?','Choose “Running”: what happens to the pulse?'],['احفظ النبض لثلاثة أنشطة على الأقل.','Enregistre le pouls pour au moins trois activités.','Save the pulse for at least three activities.'],['أجب عن أسئلة الاختبار.','Réponds au test.','Take the quiz.']];
+const Q=[
+ {q:['كم تجويفًا في قلب الإنسان؟','Combien de cavités a le cœur humain ?','How many chambers does the human heart have?'],o:[['4','4','4'],['2','2','2'],['3','3','3']],ex:['أذينان وبطينان.','Deux oreillettes et deux ventricules.','Two atria and two ventricles.']},
+ {q:['أين يأخذ الدم الأكسجين؟','Où le sang se charge-t-il en oxygène ?','Where does blood pick up oxygen?'],o:[['في الرئتين','dans les poumons','in the lungs'],['في القلب','dans le cœur','in the heart'],['في العضلات','dans les muscles','in the muscles']],ex:['التبادل الغازي يتم في الرئتين.','Les échanges gazeux se font dans les poumons.','Gas exchange happens in the lungs.']},
+ {q:['أي وعاء يخرج من البطين الأيسر؟','Quel vaisseau part du ventricule gauche ?','Which vessel leaves the left ventricle?'],o:[['الأبهر','l’aorte','the aorta'],['الشريان الرئوي','l’artère pulmonaire','the pulmonary artery'],['الوريد الأجوف','la veine cave','the vena cava']],ex:['الأبهر يوزع الدم على الجسم كله.','L’aorte distribue le sang dans tout le corps.','The aorta sends blood round the whole body.']},
+ {q:['الشرايين هي الأوعية التي:','Les artères sont les vaisseaux qui :','Arteries are the vessels that:'],o:[['تخرج الدم من القلب','emmènent le sang hors du cœur','carry blood away from the heart'],['تعيد الدم إلى القلب','ramènent le sang au cœur','bring blood back to the heart'],['تحمل الهواء','transportent l’air','carry air']],ex:['حتى الشريان الرئوي شريان لأنه يخرج من القلب.','Même l’artère pulmonaire est une artère : elle part du cœur.','Even the pulmonary artery is an artery: it leaves the heart.']},
+ {q:['ما دور الصمامات؟','À quoi servent les valvules ?','What do valves do?'],o:[['تمنع رجوع الدم','empêcher le retour du sang','stop blood flowing back'],['تصنع الدم','fabriquer le sang','make blood'],['تنظف الدم','nettoyer le sang','clean the blood']],ex:['تُفتح في اتجاه واحد فقط.','Elles ne s’ouvrent que dans un sens.','They open one way only.']},
+ {q:['لماذا يزيد النبض أثناء الجري؟','Pourquoi le pouls augmente-t-il en courant ?','Why does the pulse rise when running?'],o:[['لإيصال أكسجين أكثر إلى العضلات','pour apporter plus d’oxygène aux muscles','to bring more oxygen to the muscles'],['لأن القلب يبرد','parce que le cœur refroidit','because the heart cools down'],['لأن الدم يقل','parce qu’il y a moins de sang','because there is less blood']],ex:['العضلات النشيطة تحتاج O₂ ومغذيات أكثر.','Les muscles actifs ont besoin de plus d’O₂ et de nutriments.','Active muscles need more O₂ and nutrients.']},
+ {q:['الدورة الصغرى (الرئوية) تربط القلب بـ:','La petite circulation relie le cœur :','The pulmonary loop links the heart to:'],o:[['الرئتين','aux poumons','the lungs'],['الكليتين','aux reins','the kidneys'],['الدماغ','au cerveau','the brain']],ex:['من البطين الأيمن إلى الرئتين ثم إلى الأذين الأيسر.','Du ventricule droit aux poumons, puis à l’oreillette gauche.','From the right ventricle to the lungs, then to the left atrium.']},
+ {q:['الدم في الأذين الأيمن:','Le sang de l’oreillette droite est :','Blood in the right atrium is:'],o:[['فقير بالأكسجين','pauvre en oxygène','oxygen-poor'],['غني بالأكسجين','riche en oxygène','oxygen-rich'],['بلا خلايا','sans cellules','cell-free']],ex:['يعود من الأعضاء بعد أن أعطاها الأكسجين.','Il revient des organes après leur avoir donné l’O₂.','It comes back from the organs after giving them O₂.']}
+];
+
+EP.text({
+ v2d:{ar:'رسم تخطيطي',fr:'Schéma',en:'Diagram'},cut:{ar:'✂️ افتح القلب',fr:'✂️ Ouvrir le cœur',en:'✂️ Open the heart'},lungB:{ar:'🫁 الرئتان',fr:'🫁 Poumons',en:'🫁 Lungs'},snd:{ar:'🔈 الصوت',fr:'🔈 Son',en:'🔈 Sound'},
+ hint3d:{ar:'اسحب لتدوير القلب · قرّب بإصبعين أو بعجلة الفأرة · المس أي جزء',fr:'Glisse pour tourner le cœur · zoome avec deux doigts ou la molette · touche une partie',en:'Drag to turn the heart · zoom with two fingers or the wheel · tap any part'},
+ hint2d:{ar:'المس أي جزء من الرسم',fr:'Touche une partie du schéma',en:'Tap any part of the diagram'},
+ o2lab:{ar:'+O₂ −CO₂',fr:'+O₂ −CO₂',en:'+O₂ −CO₂'},bodylab:{ar:'الأعضاء: −O₂ +CO₂',fr:'Organes : −O₂ +CO₂',en:'Organs: −O₂ +CO₂'},
+ credit:{ar:'النموذج ثلاثي الأبعاد للقلب حقيقي، مأخوذ من قاعدة BodyParts3D ‏© The Database Center for Life Science (رخصة CC BY 4.0)، وبُسّط ليعمل في المتصفح. الألوان الزرقاء والحمراء اصطلاح تعليمي.',fr:'Modèle 3D réel du cœur issu de BodyParts3D © The Database Center for Life Science (licence CC BY 4.0), simplifié pour le navigateur. Le bleu et le rouge sont une convention.',en:'Real 3D heart model from BodyParts3D © The Database Center for Life Science (CC BY 4.0 licence), simplified for the browser. Blue and red are a teaching convention.'}
+});
+PART.cor={n:['الأوعية التاجية','Les vaisseaux coronaires','The coronary vessels'],c:'#c0392b',f:['شرايين وأوردة صغيرة على سطح القلب: تغذّي عضلة القلب نفسها بالأكسجين.','De petits vaisseaux à la surface du cœur : ils apportent l’oxygène au muscle cardiaque lui-même.','Small vessels on the surface of the heart: they bring oxygen to the heart muscle itself.']};
+addEventListener('ep:ready',()=>{
+const $=Lab.$, T=EP.t, L=EP.L, num=Lab.num, esc=EP.esc;
+let bpm=72, act=1, names=true, follow=false, run=true, sel=null, rows={}, view='3d', cut=false, lungsOn=true, snd=false; const seen=new Set();
+const st=Lab.steps($('steps'),STEPS); Lab.tabs();
+Lab.seg($('acts'),ACTS.map((a,i)=>[i,[a[2]+' '+a[1][0],a[2]+' '+a[1][1],a[2]+' '+a[1][2]]]),act,v=>{act=+v;bpm=ACTS[act][0];$('bpm').value=bpm;if(act===3)st.done(3);upd();});
+$('bpm').oninput=e=>{bpm=+e.target.value;upd();};
+function upd(){$('oB').textContent=bpm;$('rB').textContent=bpm+' /min';$('rV').textContent=num(bpm*.07,1)+' L/min';}
+upd();
+$('trail').innerHTML=TRAIL.map(([k,t],i)=>`<li data-i="${i}">${esc(L(t))}</li>`).join('');
+let zone=-1;
+function setZone(k){if(k===zone)return;zone=k;document.querySelectorAll('#trail li').forEach((li,j)=>li.classList.toggle('on',j===k));if(k===9)st.done(1);}
+function info(){const p=PART[sel],el=$('info');
+ if(!p){el.innerHTML=`<b class="n">${esc(L(['اختر جزءًا','Choisis une partie','Pick a part']))}</b><p style="margin:4px 0 0">${esc(L(['المس تجويفًا أو وعاءً دمويًا أو الرئتين. افتح القلب لترى التجاويف الأربعة من الداخل.','Touche une cavité, un vaisseau ou les poumons. Ouvre le cœur pour voir les quatre cavités de l’intérieur.','Tap a chamber, a blood vessel or the lungs. Open the heart to see the four chambers inside.']))}</p>`;return;}
+ el.style.setProperty('--c',p.c);el.innerHTML=`<b class="n">${esc(L(p.n))}</b><p style="margin:4px 0 0">${esc(L(p.f))}</p>`;EP.say(L(p.n)+'. '+L(p.f));}
+info();
+function select(k){sel=k;
+ if(['ra','rv','la','lv'].includes(k)){seen.add(k);if(seen.size>=4)st.done(0);} if(k==='lungs')st.done(2);
+ document.querySelectorAll('#svg .sel').forEach(x=>x.classList.remove('sel'));if(k)document.querySelectorAll(`#svg [data-id="${k}"]`).forEach(x=>{(x.tagName==='g'?x.firstElementChild:x).classList.add('sel');});
+ if(H)H.select(k); info();}
+// data
+$('save').onclick=()=>{rows[act]=bpm;$('msg').textContent=T('saved',{a:L(ACTS[act][1])+' · '+bpm});data();if(Object.keys(rows).length>=3)st.done(4);};
+function data(){const ks=Object.keys(rows).map(Number).sort();
+ $('tb').innerHTML=ks.map(k=>`<tr><td>${ACTS[k][2]} ${esc(L(ACTS[k][1]))}</td><td>${rows[k]}</td><td>${num(rows[k]*.07,1)}</td></tr>`).join('');
+ Lab.chart($('ch'),{pts:ks.map(k=>[k+1,rows[k],'#d9434d']),xl:L(['1 نوم · 2 راحة · 3 مشي · 4 جري','1 sommeil · 2 repos · 3 marche · 4 course','1 sleep · 2 rest · 3 walk · 4 run']),yl:T('cBpm'),xmax:5,ymax:200,fit:false});}
+addEventListener('lab:tab',e=>{if(e.detail==='data')setTimeout(data,30);});
+Lab.quiz($('quiz'),Q,()=>st.done(5));
+
+/* ---------- view switch & toolbar ---------- */
+function setView(v){view=v;$('stage').className='stage '+(v==='3d'?'v3d':'light');$('v3b').setAttribute('aria-pressed',v==='3d');$('v2b').setAttribute('aria-pressed',v==='2d');$('hint').textContent=T(v==='3d'?'hint3d':'hint2d');zone=-1;if(H)H.pause(v!=='3d');}
+$('v3b').onclick=()=>setView('3d');$('v2b').onclick=()=>setView('2d');
+$('lbl').onclick=()=>{names=!names;$('lbl').setAttribute('aria-pressed',names);labels();if(H)H.labels();};
+$('pause').onclick=()=>{run=!run;};
+$('follow').onclick=()=>{follow=!follow;$('follow').setAttribute('aria-pressed',follow);$('trail').hidden=!follow;fT=0;lastK=-1;zone=-1;if(H)H.follow(follow);};
+$('cut').onclick=()=>{cut=!cut;$('cut').setAttribute('aria-pressed',cut);if(H)H.cut(cut);};
+$('lung').onclick=()=>{lungsOn=!lungsOn;$('lung').setAttribute('aria-pressed',lungsOn);if(H)H.lungs(lungsOn);};
+$('snd').onclick=()=>{snd=!snd;$('snd').setAttribute('aria-pressed',snd);if(snd)audio();};
+
+/* ---------- heartbeat sound (synthesised “lub-dub”) ---------- */
+let AC=null;
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){AC=null;}}
+function thump(f,d,v){if(!AC||!snd)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=180;o.type='sine';o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f,t+d*.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(lp);lp.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05);}
+
+/* ---------- ECG trace ---------- */
+const ecg=$('ecg'),eg=ecg.getContext('2d'),EB=new Float32Array(150);let eI=0;
+function ecgV(b){const g=(x,m,s,a)=>a*Math.exp(-((x-m)*(x-m))/(2*s*s));return g(b,.9,.022,.12)+g(b,.995,.006,-.12)+g(b,1.0,.008,1)+g(b,0,.008,1)+g(b,.012,.007,-.25)+g(b,.3,.04,.28);}
+function drawEcg(){const w=ecg.width,h=ecg.height;eg.clearRect(0,0,w,h);eg.strokeStyle='#7CF29B';eg.lineWidth=2.4;eg.beginPath();for(let i=0;i<150;i++){const v=EB[(eI+i)%150],x=i/149*w,y=h*.72-v*h*.6;i?eg.lineTo(x,y):eg.moveTo(x,y);}eg.stroke();}
+
+/* ---------- 2D diagram (kept as a simplified view) ---------- */
+const LB=[['ra',344,243],['rv',344,350],['la',456,243],['lv',456,350],['vc',250,470],['pa',190,300],['pv',552,170],['ao',612,440],['lungs',400,40],['body',400,532]];
+function labels(){$('labels').innerHTML=names?LB.map(([k,x,y])=>{const w=L(PART[k].n);const light=['ra','rv','la','lv'].includes(k);if(light){const ws=w.split(' ');const a=ws.slice(0,Math.ceil(ws.length/2)).join(' '),b=ws.slice(Math.ceil(ws.length/2)).join(' ');return `<text x="${x}" y="${y-8}" fill="#fff" font-size="14"><tspan x="${x}">${esc(a)}</tspan><tspan x="${x}" dy="17">${esc(b)}</tspan></text>`;}return `<text x="${x}" y="${y}" fill="#1B1550" paint-order="stroke" stroke="#fff" stroke-width="4">${esc(w)}</text>`;}).join('')+`<text x="400" y="128" font-size="13" fill="#1B1550" paint-order="stroke" stroke="#fff" stroke-width="4">+ O₂   − CO₂</text><text x="400" y="510" font-size="13" fill="#1B1550">− O₂   + CO₂</text>`:'';}
+labels();
+$('svg').addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g)select(g.dataset.id);});
+// circulation path (closed loop) and colour switching points
+const PTS=[[330,527],[250,527],[250,235],[344,235],[344,300],[344,350],[300,350],[190,350],[190,100],[300,74],[400,60],[500,74],[585,100],[550,100],[550,235],[456,235],[456,300],[456,350],[500,350],[610,350],[610,527],[470,527],[400,527],[330,527]];
+const ZONE=[['vc',0,3],['ra',3,4],['rv',4,6],['pa',6,9],['lungs',9,11],['pv',11,15],['la',15,16],['lv',16,18],['ao',18,21],['body',21,23]];
+const seg=[];let tot=0;for(let i=0;i<PTS.length-1;i++){const d=Math.hypot(PTS[i+1][0]-PTS[i][0],PTS[i+1][1]-PTS[i][1]);seg.push([i,tot,d]);tot+=d;}
+const pos=t=>{t=((t%tot)+tot)%tot;for(const [i,s0,d] of seg)if(t<=s0+d){const k=(t-s0)/d;return [PTS[i][0]+(PTS[i+1][0]-PTS[i][0])*k,PTS[i][1]+(PTS[i+1][1]-PTS[i][1])*k,i];}return [...PTS[0],0];};
+const RED0=seg[10][1], RED1=seg[22][1];
+const N=46, parts=$('parts');parts.innerHTML=Array.from({length:N},()=>'<circle r="5"/>').join('')+'<circle id="drop" r="10" stroke="#fff" stroke-width="3" fill="#FF7A30" opacity="0"/>';
+const cs=[...parts.querySelectorAll('circle')];let ph=0,fT=0,lastK=-1;
+function tick2d(dt,beat,sys,bps){
+ const slow=EP.calm?.4:1;
+ const pump=sys?1.6:.6;ph+=dt*bps*90*pump*slow;
+ $('heartG').style.transform=`scale(${sys&&!EP.calm?.965:1})`;
+ $('vT').setAttribute('d',sys?'M318 283H370':'M318 283L330 300M370 283L358 300');$('vM').setAttribute('d',sys?'M430 283H482':'M430 283L442 300M482 283L470 300');
+ $('vP').setAttribute('d',sys?'M300 338L288 344M300 362L288 356':'M300 338V362');$('vA').setAttribute('d',sys?'M500 338L512 344M500 362L512 356':'M500 338V362');
+ for(let i=0;i<N;i++){const t=ph+i*tot/N,[x,y]=pos(t),tt=((t%tot)+tot)%tot,red=tt>=RED0&&tt<RED1;cs[i].setAttribute('cx',x);cs[i].setAttribute('cy',y);cs[i].setAttribute('fill',red?'#c0101d':'#2b3f9a');}
+ const d=$('drop');
+ if(follow){fT+=dt*bps*60*pump*slow;const [x,y,i]=pos(fT);d.setAttribute('cx',x);d.setAttribute('cy',y);d.setAttribute('opacity',1);
+  const k=ZONE.findIndex(z=>i>=z[1]&&i<z[2]);setZone(k);}
+ else d.setAttribute('opacity',0);
+}
+
+/* ---------- real 3D heart ---------- */
+const H=L3.ok&&window.EPM&&EPM.heart?heart3d():null;
+if(!H)setView('2d'),$('v3b').disabled=true;
+function heart3d(){
+ const THREE=window.THREE, V3=THREE.Vector3;
+ const V=L3.viewer($('v3'),{yaw:.35,pitch:.12,dist:3,minDist:.5,maxDist:9,exposure:1.05});
+ if(V.fail)return null;
+ L3.light(V,{key:2.4,hemi:.55,pos:[2.5,4,5]});
+ const rim=new THREE.DirectionalLight('#a9b8ff',1.4);rim.position.set(-3,1.5,-4);V.scene.add(rim);
+ const S=.01, root=new THREE.Group(), beatG=new THREE.Group(), lungG=new THREE.Group();
+ V.scene.add(root);root.add(beatG);root.add(lungG);
+ const clipP=new THREE.Plane(new V3(0,0,-1),50), clip=[clipP];
+ const parts=L3.model('heart'), by={};
+ for(const o of parts)(by[o.p.k]=by[o.p.k]||[]).push(o);
+ const cen=(arr)=>{const c=new V3();let n=0;for(const {g} of arr){const a=g.attributes.position;for(let i=0;i<a.count;i++){c.x+=a.getX(i);c.y+=a.getY(i);c.z+=a.getZ(i);n++;}}return c.multiplyScalar(1/n);};
+ const verts=(arr,f)=>{const out=[];for(const {g} of arr){const a=g.attributes.position;for(let i=0;i<a.count;i++){const v=new V3(a.getX(i),a.getY(i),a.getZ(i));if(!f||f(v))out.push(v);}}return out;};
+ const avg=vs=>vs.reduce((c,v)=>c.add(v),new V3()).multiplyScalar(1/Math.max(1,vs.length));
+ const wallG=by.wall[0].g, C=new THREE.Box3().setFromBufferAttribute(wallG.attributes.position).getCenter(new V3());
+ root.scale.setScalar(S);root.position.copy(C).multiplyScalar(-S);
+ // anatomical frame: valve plane and long axis
+ const tri=cen(by.tricuspid), mit=cen(by.mitral), base=tri.clone().add(mit).multiplyScalar(.5);
+ let apex=base, far=0; const wp=wallG.attributes.position;
+ for(let i=0;i<wp.count;i++){const v=new V3(wp.getX(i),wp.getY(i),wp.getZ(i)),d=v.distanceTo(base);if(v.y<base.y-5&&v.z>base.z-10&&d>far){far=d;apex=v;}}
+ const ax=apex.clone().sub(base).normalize(), lat=mit.clone().sub(tri);lat.addScaledVector(ax,-lat.dot(ax)).normalize();
+ const region=v=>{const d=v.clone().sub(base),s=d.dot(lat),h=d.dot(ax)+4;return h<0?(s<0?'ra':'la'):(s<-6?'rv':'lv');};
+ // materials
+ const M=(c,o={})=>new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.42,metalness:0,clearcoat:.55,clearcoatRoughness:.35,side:THREE.DoubleSide,clippingPlanes:clip},o));
+ const COL={aorta:'#c9474c',svc:'#5268b9',ivc:'#5268b9',pa:'#5268b9',pv:'#c9474c',tricuspid:'#efe1cc',mitral:'#efe1cc',pvalve:'#efe1cc',papillary:'#8c2832',cartery:'#d0343a',cvein:'#4b5cae'};
+ const KEY={aorta:'ao',svc:'vc',ivc:'vc',pa:'pa',pv:'pv',tricuspid:'valve',mitral:'valve',pvalve:'valve',cartery:'cor',cvein:'cor',lung:'lungs'};
+ const meshes=[], byKey={};
+ // wall with per-vertex regions (lets us colour and pick each chamber)
+ const reg=new Array(wp.count), RC={ra:[],rv:[],la:[],lv:[]};
+ for(let i=0;i<wp.count;i++){const v=new V3(wp.getX(i),wp.getY(i),wp.getZ(i));reg[i]=region(v);RC[reg[i]].push(v);}
+ wallG.setAttribute('color',new THREE.BufferAttribute(new Float32Array(wp.count*3),3));
+ const wallM=M('#ffffff',{vertexColors:true,roughness:.5,clearcoat:.6}), wall=new THREE.Mesh(wallG,wallM);wall.userData.pick='wall';wall.userData.base={o:1,t:false};beatG.add(wall);meshes.push(wall);
+ const cap=new THREE.Mesh(wallG,new THREE.MeshStandardMaterial({color:'#7a1f29',roughness:.85,side:THREE.BackSide,clippingPlanes:clip}));wall.add(cap);
+ const muscle=new THREE.Color('#a8343d'), tR=new THREE.Color('#5462c4'), tL=new THREE.Color('#d8323c'), hi=new THREE.Color('#ff8a3d');
+ function paint(){const ca=wallG.attributes.color,c=new THREE.Color();for(let i=0;i<wp.count;i++){const r=reg[i];c.copy(muscle);if(cut)c.lerp(r[0]==='r'?tR:tL,.55);if(r===sel)c.lerp(hi,.55);ca.setXYZ(i,c.r,c.g,c.b);}ca.needsUpdate=true;}
+ for(const o of parts){const k=o.p.k;if(k==='wall')continue;
+  const lung=k==='lung', m=lung?new THREE.MeshPhysicalMaterial({color:'#f3b9c2',roughness:.6,transparent:true,opacity:.11,depthWrite:false,side:THREE.DoubleSide}):M(COL[k]||'#999');
+  const me=new THREE.Mesh(o.g,m);me.userData.base={o:m.opacity,t:m.transparent};
+  if(k==='papillary'){me.userData.pick=region(cen([o]));}else me.userData.pick=KEY[k];
+  (lung?lungG:(['aorta','svc','ivc','pa','pv'].includes(k)?root:beatG)).add(me);if(!lung)meshes.push(me);
+  (byKey[me.userData.pick]=byKey[me.userData.pick]||[]).push(me);}
+ paint();
+ // picking (lungs are see-through, so anything solid behind them wins)
+ const solid=meshes, lungs=lungG.children;
+ V.onPick=(h0,e)=>{if(!H)return;let h=V.hit(e,solid);if(!h&&lungG.visible)h=V.hit(e,lungs);if(!h)return;let k=h.pick.userData.pick;if(k==='wall')k=region(wall.worldToLocal(h.point.clone()).divideScalar(1));select(k);};
+ V.onHover=()=>{};
+ function setSel(){for(const k in byKey)for(const me of byKey[k]){const on=k===sel;if(me.material.emissive){me.material.emissive.set(on?'#ff7a30':'#000000');me.material.emissiveIntensity=on?.45:0;}}paint();}
+ // label anchors (model space → world)
+ const W=v=>root.localToWorld(v.clone());root.updateMatrixWorld(true);
+ const top=(arr)=>{const vs=verts(arr);let t=vs[0];for(const v of vs)if(v.y>t.y)t=v;return t;}, bot=(arr)=>{const vs=verts(arr);let t=vs[0];for(const v of vs)if(v.y<t.y)t=v;return t;};
+ const pvC=cen(by.pvalve), paTrunk=avg(verts(by.pa,v=>v.distanceTo(pvC)<45&&v.y>pvC.y));
+ const RAc=avg(RC.ra),RVc=avg(RC.rv),LAc=avg(RC.la),LVc=avg(RC.lv);
+ const pvLA=avg(verts(by.pv,v=>v.distanceTo(LAc)<55)), lungR=avg(verts(by.pa,v=>v.x<-75)), pvLung=avg(verts(by.pv,v=>v.x<-75));
+ const aoAsc=by.aorta.filter(o=>/ascending/.test(o.p.n)), aoArch=by.aorta.filter(o=>/arch/.test(o.p.n)), aoDesc=by.aorta.filter(o=>/descending/.test(o.p.n));
+ const aoRoot=bot(aoAsc), archTop=top(aoArch), descBot=bot(aoDesc), descMid=avg(verts(aoDesc,v=>Math.abs(v.y-(C.y-10))<6));
+ const ivcB=bot(by.ivc), ivcT=top(by.ivc), svcT=top(by.svc);
+ const sh=(v,k)=>v.clone().addScaledVector(lat,k);
+ const ANCH={ra:sh(RAc,-14),rv:sh(RVc,-16),la:sh(LAc,14),lv:sh(LVc,16),ao:archTop.clone().add(new V3(0,6,0)),pa:paTrunk.clone().add(new V3(0,8,6)),vc:svcT.clone().add(new V3(0,6,0)),vc2:ivcB.clone(),pv:pvLA.clone().add(new V3(18,0,0)),lungs:avg(verts(lungG.children.length?[{g:lungG.children[0].geometry}]:[],v=>true)),cor:cen(by.cartery.filter(o=>/anterior interventricular/.test(o.p.n)))};
+ const anchorW={};for(const k in ANCH)anchorW[k]=W(ANCH[k]);
+ function labels3(){const show=cut?['ra','rv','la','lv','ao','pa','vc']:['ao','pa','vc','pv','cor'].concat(lungG.visible?['lungs']:[]);
+  for(const k of Object.keys(anchorW)){const on=names&&show.includes(k);const key=k==='vc2'?'vc':k;V.label(k,L(PART[key].n),anchorW[k],{hidden:!on,cls:k===sel||key===sel?'hot':'',onClick:()=>select(key)});}
+  V.label('o2',T('o2lab'),null,{hidden:true,cls:'dark'});V.label('body',T('bodylab'),null,{hidden:true,cls:'dark'});}
+ // the cut follows the anatomical four-chamber plane (through both valves and the apex)
+ const n4=ax.clone().cross(lat).normalize();if(n4.z>0)n4.negate();
+ const p0W=W(base.clone().add(apex).multiplyScalar(.5)), n4W=n4.clone();
+ let cutK=0;
+ // follow-a-drop path through the real vessels
+ const WP=[[ivcB,0],[ivcT,0],[RAc,1],[tri,1],[RVc,2],[pvC,3],[paTrunk,3],[lungR,4],[pvLung,5],[pvLA,5],[LAc,6],[mit,6],[LVc,7],[aoRoot,8],[archTop,8],[descMid,8],[descBot,8]].map(([v,z])=>[W(v),z]);
+ const curve=new THREE.CatmullRomCurve3(WP.map(w=>w[0]),false,'centripetal'), segL=WP.slice(1).map((w,i)=>w[0].distanceTo(WP[i][0]));
+ const blood=new THREE.MeshStandardMaterial({color:'#3d5bd9',emissive:'#3d5bd9',emissiveIntensity:.8,roughness:.3});
+ const drop=new THREE.Mesh(new THREE.SphereGeometry(.045,24,16),blood);drop.visible=false;V.scene.add(drop);
+ const glow=L3.glowSprite('#ff6a5a',.38);drop.add(glow);
+ const tail=[];for(let i=0;i<14;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.03*(1-i/16),12,8),new THREE.MeshBasicMaterial({color:'#3d5bd9',transparent:true,opacity:.5*(1-i/14)}));s.visible=false;V.scene.add(s);tail.push(s);}
+ const hist=[];let di=0,df=0,bodyT=0;
+ function ghost(on){for(const me of meshes){const m=me.material;m.transparent=on||me.userData.base.t;m.opacity=on?(me===wall?.22:.4):me.userData.base.o;m.depthWrite=!on;m.needsUpdate=true;}}
+ V.fit(beatG,1.75,{yaw:.35,pitch:.12});const fitD=V.ctl.goal?V.ctl.goal.dist:V.ctl.dist;
+ V.onUser=()=>{};
+ const api={
+  select(){setSel();labels3();},
+  labels:labels3,
+  pause(p){V.pause(p);},
+  lungs(on){lungG.visible=on;labels3();},
+  cut(on){paint();labels3();if(on){lungG.visible=false;const d=n4W.clone().negate();V.fly({yaw:Math.atan2(d.x,d.z),pitch:Math.asin(Math.max(-.6,Math.min(.6,d.y))),target:new V3(0,.12,0),dist:fitD*.72});}else{lungG.visible=lungsOn;V.fly({yaw:.35,pitch:.12,target:new V3(0,0,0),dist:fitD});}},
+  follow(on){ghost(on);drop.visible=on;tail.forEach(t=>t.visible=false);hist.length=0;di=0;df=0;bodyT=0;if(on)V.fly({dist:V.ctl.dist*1.25});},
+  tick(dt,b,sys){
+   // beat: the muscle contracts in systole
+   const amp=EP.calm?.012:.035, s=1-amp*(sys?Math.sin(Math.PI*b/.35):0)-(EP.calm?0:.01*Math.max(0,Math.sin(Math.PI*(b-.82)/.16)));
+   beatG.scale.setScalar(s);beatG.position.copy(C).multiplyScalar(1-s);
+   // cut animation
+   const goal=cut?1:0;cutK+=(goal-cutK)*Math.min(1,dt*(EP.calm?20:4));
+   const off=(1-cutK)*1.4;clipP.normal.copy(n4W);clipP.constant=-n4W.dot(p0W)+off;
+   if(!follow)return;
+   if(di>=WP.length-1){bodyT+=dt;drop.visible=false;V.label('body',null,anchorW.vc2,{cls:'dark',hidden:!names});setZone(9);if(bodyT>1.6){bodyT=0;di=0;df=0;hist.length=0;V.label('body',null,null,{hidden:true});blood.color.set('#3d5bd9');blood.emissive.set('#3d5bd9');}return;}
+   drop.visible=true;
+   const v=(.32+bpm/60*.22)*(sys?1.5:.75)*(EP.calm?.45:1);
+   df+=v*dt/Math.max(.02,segL[di]);while(df>=1&&di<WP.length-1){df-=1;di++;}
+   if(di>=WP.length-1)return;
+   const p=curve.getPoint((di+df)/(WP.length-1));drop.position.copy(p);
+   const z=WP[di][1];setZone(z);
+   const red=z>=5||(z===4&&df>.5);const c=red?'#e0303a':'#3d5bd9';blood.color.set(c);blood.emissive.set(c);glow.material.color.set(red?'#ff6a5a':'#7f9bff');
+   V.label('o2',null,p.clone().add(new V3(0,.12,0)),{hidden:!(z===4)||!names,cls:'dark'});
+   hist.unshift(p.clone());if(hist.length>tail.length*2)hist.pop();
+   tail.forEach((t,i)=>{const q=hist[i*2+2];t.visible=!!q;if(q){t.position.copy(q);t.material.color.set(c);}});
+  }
+ };
+ labels3();
+
+ return api;
+}
+
+/* ---------- one clock for 2D, 3D, ECG and sound ---------- */
+let beat=0,lastB=0,prev=performance.now();
+(function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-prev)/1000);prev=now;if(!run)return;
+ const bps=bpm/60;lastB=beat;beat=(beat+dt*bps*(EP.calm?.7:1))%1;const sys=beat<.35;
+ if(beat<lastB)thump(52,.16,.9);if(lastB<.3&&beat>=.3)thump(70,.11,.6);
+ for(let k=0;k<2;k++){EB[eI]=ecgV(beat);eI=(eI+1)%150;}drawEcg();
+ if(H&&view==='3d')H.tick(dt,beat,sys);
+ if(view==='2d')tick2d(dt,beat,sys,bps);
+})(prev);
+});
+</script>
+</body>
+</html>
