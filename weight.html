@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduPlay 3D · Poids et masse</title><link rel="icon" href="../assets/logo.svg">
+<script src="../assets/eduplay.js" data-page="weight"></script>
+<script src="../assets/lab.js"></script>
+<link rel="stylesheet" href="../assets/lab.css">
+<script src="../assets/vendor/three.min.js"></script>
+<script src="../assets/vendor/three-addons.js"></script>
+<script src="../assets/lab3d.js"></script>
+<script src="../assets/textures/planets.js"></script>
+</head>
+<body>
+<main class="lw">
+ <div class="lh"><span class="k" data-t="kick"></span><h1 data-t="title"></h1><p data-t="intro"></p></div>
+ <div class="lg">
+  <div class="stage" id="stage">
+   <div class="tl"><div><button class="sb" id="vec" aria-pressed="false" data-t="vec"></button></div><div><button class="sb" id="zi">+</button><button class="sb" id="zo">−</button></div></div>
+   <div class="ro"><div><span data-t="rm"></span><b id="rm"></b></div><div><span data-t="rp"></span><b id="rp"></b></div><div>g<b id="rg"></b></div></div>
+   <div class="hint" data-t="hint"></div>
+  </div>
+  <aside class="side">
+   <div class="tabs"><button data-tab="exp" data-t="tExp"></button><button data-tab="data" data-t="tData"></button><button data-tab="test" data-t="tTest"></button></div>
+   <div class="tab" id="tab-exp">
+    <div class="ctl"><label data-t="place"></label><div class="seg" id="pl"></div></div>
+    <div class="ctl"><label data-t="add"></label><div class="seg" id="ms"></div></div>
+    <div class="row"><button class="b g" id="pop" data-t="pop"></button><button class="b g" id="none" data-t="none"></button></div>
+    <div class="row"><button class="b o" id="save" data-t="save"></button><span class="msg" id="msg" aria-live="polite"></span></div>
+    <div id="steps"></div>
+   </div>
+   <div class="tab" id="tab-data" hidden>
+    <div class="ctl"><label data-t="showP"></label><div class="seg" id="pf"></div></div>
+    <canvas class="ch" id="ch"></canvas>
+    <div class="const" id="kk"></div>
+    <table class="dt"><thead><tr><th>#</th><th data-t="cPl"></th><th>m (kg)</th><th>P (N)</th><th>P/m (N/kg)</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+    <div class="row"><button class="b g" id="clr" data-t="clear"></button><button class="b g" onclick="Lab.print()" data-t="print"></button></div>
+   </div>
+   <div class="tab" id="tab-test" hidden><div id="quiz"></div></div>
+  </aside>
+ </div>
+ <h2 class="sec" data-t="remT"></h2>
+ <div class="learn">
+  <div><h3 data-t="c1t"></h3><p data-t="c1"></p></div>
+  <div><h3 data-t="c2t"></h3><p class="f">P = m × g</p><p data-t="c2"></p></div>
+  <div><h3 data-t="c3t"></h3><p data-t="c3"></p></div>
+  <div><h3 data-t="c4t"></h3><p data-t="c4"></p></div>
+ </div>
+ <p class="credit" data-t="credit"></p>
+</main>
+<script>
+EP.text({
+ credit:{ar:'صورة الأرض في سماء القمر: NASA (ملكية عامة).',fr:'Image de la Terre dans le ciel lunaire : NASA (domaine public).',en:'Earth seen from the Moon: NASA image (public domain).'},
+ kick:{ar:'الثالثة إعدادي · الفيزياء والكيمياء · الميكانيك',fr:'3AC · Physique-chimie · Mécanique',en:'3AC · Physics & chemistry · Mechanics'},
+ title:{ar:'الوزن والكتلة',fr:'Le poids et la masse',en:'Weight and mass'},
+ intro:{ar:'علّق كتلًا معلمة على الدينامومتر واقرأ الوزن بالنيوتن. ثم سافر إلى القمر والمريخ: هل تتغير الكتلة؟ هل يتغير الوزن؟',fr:'Accroche des masses marquées au dynamomètre et lis le poids en newtons. Puis pars sur la Lune et sur Mars : la masse change-t-elle ? Et le poids ?',en:'Hang marked masses on the spring scale and read the weight in newtons. Then travel to the Moon and Mars: does the mass change? Does the weight?'},
+ vec:{ar:'↓ أظهر متجهة الوزن',fr:'↓ Vecteur poids',en:'↓ Weight vector'},hint:{ar:'اسحب لتدوير الحامل · المس كتلة لنزعها',fr:'Fais glisser pour tourner le support · touche une masse pour l’enlever',en:'Drag to turn the stand · tap a mass to remove it'},
+ rm:{ar:'الكتلة m',fr:'Masse m',en:'Mass m'},rp:{ar:'الوزن P',fr:'Poids P',en:'Weight P'},
+ tExp:{ar:'التجربة',fr:'Expérience',en:'Experiment'},tData:{ar:'المعطيات',fr:'Données',en:'Data'},tTest:{ar:'اختبار',fr:'Test',en:'Quiz'},
+ place:{ar:'أين نجري التجربة؟',fr:'Où fait-on l’expérience ?',en:'Where is the experiment?'},add:{ar:'أضف كتلة معلمة:',fr:'Ajoute une masse marquée :',en:'Add a marked mass:'},
+ pop:{ar:'↩️ انزع آخر كتلة',fr:'↩️ Enlever la dernière',en:'↩️ Remove last'},none:{ar:'🧹 انزع الكل',fr:'🧹 Tout enlever',en:'🧹 Remove all'},
+ save:{ar:'📌 احفظ القياس',fr:'📌 Enregistrer la mesure',en:'📌 Save measurement'},saved:{ar:'تم حفظ القياس رقم {n}',fr:'Mesure n° {n} enregistrée',en:'Measurement {n} saved'},
+ empty:{ar:'علّق كتلة أولًا',fr:'Accroche d’abord une masse',en:'Hang a mass first'},dup:{ar:'هذا القياس محفوظ، غيّر الكتلة',fr:'Déjà enregistrée, change la masse',en:'Already saved, change the mass'},full:{ar:'الحد الأقصى 1 kg لهذا الدينامومتر',fr:'Maximum 1 kg pour ce dynamomètre',en:'This spring scale holds 1 kg at most'},
+ showP:{ar:'اعرض قياسات:',fr:'Afficher les mesures :',en:'Show measurements:'},cPl:{ar:'المكان',fr:'Lieu',en:'Place'},
+ kG:{ar:'ميل المستقيم = P/m ≈ <b>{g} N/kg</b>. هذه هي شدة الثقالة g في {p}.',fr:'Pente de la droite = P/m ≈ <b>{g} N/kg</b> : c’est l’intensité de la pesanteur g {p}.',en:'Slope of the line = P/m ≈ <b>{g} N/kg</b>: that is gravity g {p}.'},
+ kNone:{ar:'احفظ قياسين على الأقل في هذا المكان لترسم P = f(m).',fr:'Enregistre au moins deux mesures ici pour tracer P = f(m).',en:'Save at least two measurements here to plot P = f(m).'},
+ clear:{ar:'🗑️ امسح الكل',fr:'🗑️ Tout effacer',en:'🗑️ Clear all'},print:{ar:'🖨️ اطبع التقرير',fr:'🖨️ Imprimer le rapport',en:'🖨️ Print report'},
+ remT:{ar:'ما يجب أن أتذكره',fr:'À retenir',en:'Remember'},
+ c1t:{ar:'الكتلة ≠ الوزن',fr:'Masse ≠ poids',en:'Mass ≠ weight'},c1:{ar:'الكتلة m كمية المادة: تقاس بالميزان بالكيلوغرام ولا تتغير. الوزن P قوة: يقاس بالدينامومتر بالنيوتن ويتغير حسب المكان.',fr:'La masse m est une quantité de matière : balance, kilogrammes, elle ne change pas. Le poids P est une force : dynamomètre, newtons, il dépend du lieu.',en:'Mass m is an amount of matter: balance, kilograms, never changes. Weight P is a force: spring scale, newtons, depends on the place.'},
+ c2t:{ar:'العلاقة بينهما',fr:'La relation',en:'The relation'},c2:{ar:'g شدة الثقالة بـ N/kg: حوالي 9,8 على الأرض (نستعمل غالبًا 10)، 1,6 على القمر، 3,7 على المريخ.',fr:'g est l’intensité de la pesanteur en N/kg : environ 9,8 sur Terre (souvent arrondi à 10), 1,6 sur la Lune, 3,7 sur Mars.',en:'g is gravity in N/kg: about 9.8 on Earth (often rounded to 10), 1.6 on the Moon, 3.7 on Mars.'},
+ c3t:{ar:'مميزات الوزن',fr:'Caractéristiques du poids',en:'Features of weight'},c3:{ar:'نقطة التأثير: مركز الثقل G. الاتجاه: رأسي. المنحى: نحو الأسفل. الشدة: P بالنيوتن.',fr:'Point d’application : centre de gravité G. Direction : verticale. Sens : vers le bas. Intensité : P en newtons.',en:'Point of application: centre of gravity G. Direction: vertical. Sense: downwards. Size: P in newtons.'},
+ c4t:{ar:'على القمر',fr:'Sur la Lune',en:'On the Moon'},c4:{ar:'وزنك على القمر أصغر بنحو 6 مرات من وزنك على الأرض، لكن كتلتك هي نفسها.',fr:'Sur la Lune ton poids est environ 6 fois plus petit que sur Terre, mais ta masse est la même.',en:'On the Moon you weigh about 6 times less than on Earth, but your mass is the same.'}
+});
+const PL={earth:{g:9.8,t:['الأرض','Terre','Earth'],in:['على الأرض','sur Terre','on Earth'],c:'#6aa84f',sky:'#2c3f7a'},moon:{g:1.6,t:['القمر','Lune','Moon'],in:['على القمر','sur la Lune','on the Moon'],c:'#9a9aa3',sky:'#0b0b16'},mars:{g:3.7,t:['المريخ','Mars','Mars'],in:['على المريخ','sur Mars','on Mars'],c:'#c1592c',sky:'#3a1d1a'}};
+const STEPS=[['علّق كتلة معلمة على الدينامومتر.','Accroche une masse marquée au dynamomètre.','Hang a marked mass on the spring scale.'],['اقرأ الوزن P على تدريجات الدينامومتر.','Lis le poids P sur les graduations.','Read the weight P on the scale.'],['احفظ 4 قياسات على الأرض بكتل مختلفة.','Enregistre 4 mesures sur Terre avec des masses différentes.','Save 4 measurements on Earth with different masses.'],['افتح «المعطيات»: كم تساوي P/m؟','Ouvre « Données » : combien vaut P/m ?','Open “Data”: what is P/m?'],['اذهب إلى القمر أو المريخ واحفظ قياسات.','Va sur la Lune ou sur Mars et enregistre des mesures.','Go to the Moon or Mars and save measurements.'],['أظهر متجهة الوزن وصف مميزاتها.','Affiche le vecteur poids et décris-le.','Show the weight vector and describe it.'],['أجب عن أسئلة الاختبار.','Réponds au test.','Take the quiz.']];
+const Q=[
+ {q:['يقاس الوزن بـ:','Le poids se mesure avec :','Weight is measured with:'],o:[['الدينامومتر','un dynamomètre','a spring scale'],['الميزان','une balance','a balance'],['المسطرة','une règle','a ruler']],ex:['الوزن قوة، والدينامومتر يقيس القوى بالنيوتن.','Le poids est une force ; le dynamomètre mesure les forces en newtons.','Weight is a force; a spring scale measures forces in newtons.']},
+ {q:['وحدة الوزن في النظام العالمي:','Unité du poids dans le SI :','SI unit of weight:'],o:[['النيوتن N','le newton N','the newton N'],['الكيلوغرام kg','le kilogramme kg','the kilogram kg'],['الغرام g','le gramme g','the gram g']],ex:['الكيلوغرام وحدة الكتلة، والنيوتن وحدة القوة.','Le kilogramme est l’unité de masse, le newton celle de la force.','The kilogram is for mass, the newton for force.']},
+ {q:['كتلة 2 kg على الأرض (g = 10 N/kg). وزنها:','Une masse de 2 kg sur Terre (g = 10 N/kg) pèse :','A 2 kg mass on Earth (g = 10 N/kg) weighs:'],o:[['20 N','20 N','20 N'],['2 N','2 N','2 N'],['0,2 N','0,2 N','0.2 N']],ex:['P = m × g = 2 × 10 = 20 N.','P = m × g = 2 × 10 = 20 N.','P = m × g = 2 × 10 = 20 N.']},
+ {q:['جسم وزنه 49 N على الأرض (g = 9,8 N/kg). كتلته:','Un objet pèse 49 N sur Terre (g = 9,8 N/kg). Sa masse :','An object weighs 49 N on Earth (g = 9.8 N/kg). Its mass:'],o:[['5 kg','5 kg','5 kg'],['480 kg','480 kg','480 kg'],['49 kg','49 kg','49 kg']],ex:['m = P ÷ g = 49 ÷ 9,8 = 5 kg.','m = P ÷ g = 49 ÷ 9,8 = 5 kg.','m = P ÷ g = 49 ÷ 9.8 = 5 kg.']},
+ {q:['رائد فضاء ينتقل من الأرض إلى القمر. ماذا يحدث؟','Un astronaute va de la Terre à la Lune. Que se passe-t-il ?','An astronaut goes from Earth to the Moon. What happens?'],o:[['كتلته ثابتة ووزنه يصغر','sa masse reste la même, son poids diminue','mass stays the same, weight drops'],['كتلته ووزنه يصغران','sa masse et son poids diminuent','both mass and weight drop'],['وزنه ثابت وكتلته تصغر','son poids reste le même, sa masse diminue','weight stays, mass drops']],ex:['g على القمر أصغر، فيصغر P = m × g، أما m فلا تتغير.','g est plus petit sur la Lune, donc P = m × g diminue ; m ne change pas.','g is smaller on the Moon, so P = m × g drops; m does not change.']},
+ {q:['منحى الوزن:','Le sens du poids est :','The sense of weight is:'],o:[['نحو الأسفل (نحو مركز الأرض)','vers le bas (vers le centre de la Terre)','downwards (towards Earth’s centre)'],['نحو الأعلى','vers le haut','upwards'],['أفقي','horizontal','horizontal']],ex:['الأرض تجذب الأجسام نحو مركزها.','La Terre attire les objets vers son centre.','Earth pulls objects towards its centre.']},
+ {q:['نقطة تأثير الوزن هي:','Le point d’application du poids est :','Weight acts at:'],o:[['مركز ثقل الجسم G','le centre de gravité G','the centre of gravity G'],['نقطة التعليق','le point d’accroche','the hanging point'],['سطح الأرض','le sol','the ground']],ex:['نمثل الوزن بمتجهة تبدأ من مركز الثقل G.','On représente le poids par un vecteur partant de G.','We draw weight as a vector starting at G.']},
+ {q:['المنحنى P = f(m) هو:','La courbe P = f(m) est :','The P = f(m) graph is:'],o:[['مستقيم يمر من الأصل ميله g','une droite par l’origine, de pente g','a line through the origin with slope g'],['خط أفقي','une droite horizontale','a horizontal line'],['منحنى ينزل','une courbe qui descend','a falling curve']],ex:['P وm متناسبان، ومعامل التناسب هو g.','P et m sont proportionnels, le coefficient est g.','P and m are proportional, with g as the factor.']}
+];
+addEventListener('ep:ready',()=>{
+const $=Lab.$, T=EP.t, num=Lab.num, L=EP.L;
+const MS=[[50,'50 g'],[100,'100 g'],[200,'200 g'],[500,'500 g']];
+let place='earth', hang=[], rows=[], vec=false, view='earth', shown=0;
+const m=()=>hang.reduce((a,b)=>a+b,0)/1000, P=()=>m()*PL[place].g;
+const st=Lab.steps($('steps'),STEPS); Lab.tabs();
+Lab.seg($('pl'),Object.entries(PL).map(([k,v])=>[k,v.t]),place,v=>{place=v;if(v!=='earth')st.done(4);upd();});
+$('ms').innerHTML=MS.map(([v,t])=>`<button data-m="${v}">＋ ${t}</button>`).join('');
+$('ms').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const v=+b.dataset.m;if(m()*1000+v>1000){$('msg').textContent=T('full');return;}hang.push(v);st.done(0);upd();};
+$('pop').onclick=()=>{hang.pop();upd();};$('none').onclick=()=>{hang=[];upd();};
+$('vec').onclick=()=>{vec=!vec;$('vec').setAttribute('aria-pressed',vec);if(vec)st.done(5);};
+$('save').onclick=()=>{
+ if(!hang.length){$('msg').textContent=T('empty');return;}
+ const mm=+m().toFixed(3);if(rows.some(r=>r.p===place&&r.m===mm)){$('msg').textContent=T('dup');return;}
+ rows.push({p:place,m:mm,P:+P().toFixed(2)});$('msg').textContent=T('saved',{n:rows.length});st.done(1);
+ if(rows.filter(r=>r.p==='earth').length>=4)st.done(2);if(rows.some(r=>r.p!=='earth'))st.done(4);view=place;data();
+};
+$('clr').onclick=()=>{rows=[];data();};
+$('tb').onclick=e=>{const b=e.target.closest('[data-x]');if(b){rows.splice(+b.dataset.x,1);data();}};
+addEventListener('lab:tab',e=>{if(e.detail==='data'){data();if(rows.length>=2)st.done(3);}});
+function data(){
+ const ks=[...new Set(rows.map(r=>r.p))];if(!ks.includes(view)&&ks.length)view=ks[0];
+ Lab.seg($('pf'),ks.map(k=>[k,PL[k].t]),view,v=>{view=v;data();});
+ $('tb').innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${L(PL[r.p].t)}</td><td>${num(r.m,3)}</td><td>${num(r.P,2)}</td><td>${num(r.P/r.m,1)}</td><td class="x"><button data-x="${i}" aria-label="x">✕</button></td></tr>`).join('');
+ const pts=rows.filter(r=>r.p===view).map(r=>[r.m,r.P]);
+ const k=Lab.chart($('ch'),{pts,xl:'m (kg)',yl:'P (N)',xmax:1,color:PL[view].c});
+ $('kk').innerHTML=pts.length>=2?T('kG',{g:num(k,1),p:L(PL[view].in)}):T('kNone');
+}
+function upd(){$('rm').textContent=num(m()*1000,0)+' g';$('rp').textContent=num(P(),2)+' N';$('rg').textContent=num(PL[place].g,1)+' N/kg';$('stage').style.background=`radial-gradient(100% 90% at 50% 30%,${PL[place].sky},#0a0820 80%)`;}
+upd();data();
+Lab.quiz($('quiz'),Q,()=>st.done(6));
+/* ---------- 3D scene (three.js): stand, spring scale and brass masses ---------- */
+if(!L3.ok){$('stage').insertAdjacentHTML('beforeend','<div class="nogl" style="display:grid">'+EP.esc(L(['هذا الجهاز لا يدعم العرض ثلاثي الأبعاد (WebGL).','Cet appareil ne gère pas la 3D (WebGL).','This device cannot show 3D (WebGL).']))+'</div>');return;}
+const THREE=window.THREE,V3=THREE.Vector3;
+const G=L3.viewer($('stage'),{yaw:-.55,pitch:.2,dist:13.5,target:[0,3,0],minDist:4,maxDist:22,minPitch:-.05,maxPitch:1.2,shadows:true});
+const lights=L3.light(G,{key:2.5,hemi:.6,pos:[4,9,6],extent:6,far:30});
+$('zi').onclick=()=>G.zoom(.85);$('zo').onclick=()=>G.zoom(1.18);
+const sc=G.scene,TOP=5.75,SC=.22,x=.25;
+const chrome=L3.std('#d9dde6',{metalness:1,roughness:.18}),dark=L3.std('#2f3242',{metalness:.6,roughness:.4}),brass=L3.std('#c9a13a',{metalness:1,roughness:.32});
+const mk=(g,m,p,o={})=>{const me=new THREE.Mesh(g,m);me.position.set(...p);if(o.rz)me.rotation.z=o.rz;me.castShadow=true;me.receiveShadow=true;sc.add(me);return me;};
+// grounds for each place
+let rs=9;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
+const regolith=(base,n)=>L3.canvasTex(1024,1024,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<30000;i++){g.fillStyle=`rgba(${rnd()>.5?255:0},${rnd()>.5?255:0},${rnd()>.5?255:0},.05)`;g.fillRect(rnd()*w,rnd()*h,2,2);}
+ for(let i=0;i<n;i++){const X=rnd()*w,Y=rnd()*h,r=4+Math.pow(rnd(),2.5)*60;const q=g.createRadialGradient(X-r*.25,Y-r*.25,r*.1,X,Y,r);q.addColorStop(0,'rgba(0,0,0,.3)');q.addColorStop(.85,'rgba(0,0,0,.08)');q.addColorStop(1,'rgba(255,255,255,.25)');g.fillStyle=q;g.beginPath();g.arc(X,Y,r,0,7);g.fill();}},{repeat:[3,3]});
+const GR={earth:null,moon:regolith('#8e8e92',260),mars:L3.img('mars')?L3.tex(L3.img('mars'),{repeat:[3,3]}):regolith('#b25a33',120)};
+if(GR.mars&&!L3.img('mars'))GR.mars.repeat.set(3,3);
+const ground=mk(new THREE.CircleGeometry(30,64),L3.std('#ffffff',{roughness:.95}),[0,0,0]);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
+const wood=L3.wood();const bench=mk(new THREE.RoundedBoxGeometry(9,.3,6,4,.05),L3.std('#fff',{map:wood,roughness:.6}),[0,-.15,0]);
+const stars=(()=>{const n=1400,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random(),a=Math.random()*6.283,s=Math.sqrt(1-u*u);p.set([80*s*Math.cos(a),80*u,80*s*Math.sin(a)],i*3);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const pts=new THREE.Points(g,new THREE.PointsMaterial({size:1.5,sizeAttenuation:false,color:'#dfe4ff'}));sc.add(pts);return pts;})();
+const homeEarth=new THREE.Mesh(new THREE.SphereGeometry(2.2,48,32),L3.std('#fff',{map:L3.img('earth')?L3.tex(L3.img('earth')):null,color:L3.img('earth')?'#fff':'#3f7fe0',roughness:.8}));homeEarth.position.set(-18,16,-40);sc.add(homeEarth);
+// stand
+mk(new THREE.RoundedBoxGeometry(2.4,.2,1.6,4,.06),dark,[-1.6,.1,0]);
+mk(new THREE.CylinderGeometry(.09,.09,6.2,24),chrome,[-1.6,3.3,0]);
+mk(new THREE.CylinderGeometry(.07,.07,1.9,20),chrome,[-.65,6.1,0],{rz:Math.PI/2});
+mk(new THREE.BoxGeometry(.3,.3,.3),dark,[-1.6,6.1,0]);
+mk(new THREE.CylinderGeometry(.03,.03,.3,12),chrome,[x,TOP+.2,0]);
+// dynamometer: transparent tube with a printed newton scale
+const tube=mk(new THREE.CylinderGeometry(.3,.3,2.95,40,1,true),new THREE.MeshPhysicalMaterial({color:'#e8efff',roughness:.08,metalness:0,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}),[x,TOP-1.475,0]);tube.castShadow=false;
+mk(new THREE.CylinderGeometry(.32,.32,.08,40),dark,[x,TOP+.02,0]);
+const scaleTex=L3.canvasTex(128,1024,(g,w,h)=>{g.fillStyle='#f5f1e6';g.fillRect(0,0,w,h);g.fillStyle='#1B1550';g.font='700 34px sans-serif';g.textAlign='right';
+ const y0=.7/2.95*h,px=SC/2.95*h;for(let n=0;n<=10;n++){const y=y0+n*px;g.fillRect(n%5?70:50,y-2,w-70+(n%5?0:20),4);if(n%2===0)g.fillText(String(n),44,y+12);for(let k=1;k<5&&n<10;k++)g.fillRect(90,y+k*px/5-1,w-90,2);}g.fillStyle='#c0392b';g.font='800 40px sans-serif';g.fillText('N',60,y0-30);});
+const plate=mk(new THREE.PlaneGeometry(.34,2.95),L3.std('#fff',{map:scaleTex,roughness:.6}),[x-.18,TOP-1.475,.31]);plate.castShadow=false;
+let spring=null,lastL=-1;
+const springM=L3.std('#c9d0e0',{metalness:1,roughness:.25});
+function setSpring(L0){if(Math.abs(L0-lastL)<.004)return;lastL=L0;if(spring){sc.remove(spring);spring.geometry.dispose();}
+ const pts=[],turns=14,N=turns*20;for(let k=0;k<=N;k++){const a=k/20*Math.PI*2;pts.push(new V3(x+.17*Math.cos(a),TOP-.04-L0*k/N,.17*Math.sin(a)));}
+ spring=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),N,.022,6,false),springM);spring.castShadow=true;sc.add(spring);}
+const pointer=mk(new THREE.BoxGeometry(.42,.035,.035),L3.std('#ff3b30',{roughness:.4}),[x-.15,0,.2]);
+const rod=mk(new THREE.CylinderGeometry(.025,.025,1,12),chrome,[x,0,0]);
+// slotted brass masses
+const massPool=[];
+function massMesh(v){const h=.18+v/1000*1.2,r=.32+v/1000*.25,g=new THREE.Group();
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,48),brass);b.castShadow=true;b.receiveShadow=true;g.add(b);
+ const hk=new THREE.Mesh(new THREE.TorusGeometry(.07,.018,8,20),chrome);hk.position.y=h/2+.07;g.add(hk);
+ const lab=L3.text(v+' g',{w:256,h:96,color:'#3b2a05',font:'800 60px sans-serif',sw:.5});lab.position.set(0,0,r+.005);g.add(lab);
+ g.userData={h,r};return g;}
+// weight vector
+const arrow=new THREE.Group();const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1,12),new THREE.MeshBasicMaterial({color:'#ff7a30',toneMapped:false}));const head=new THREE.Mesh(new THREE.ConeGeometry(.11,.28,20),shaft.material);head.rotation.x=Math.PI;arrow.add(shaft);arrow.add(head);
+const gDot=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),shaft.material);arrow.add(gDot);sc.add(arrow);arrow.renderOrder=3;
+G.onPick=h=>{if(h&&typeof h.pick.userData.pick==='string'&&h.pick.userData.pick.startsWith('m')){hang.splice(+h.pick.userData.pick.slice(1),1);upd();}};
+let built='';
+G.onFrame(dt=>{
+ const pl=PL[place];shown+=(P()-shown)*Math.min(1,dt*(EP.calm?20:6));
+ // environment for the chosen place
+ const indoor=place==='earth';bench.visible=indoor;ground.visible=!indoor;ground.material.map=GR[place];ground.material.color.set(indoor?'#6f7a5a':'#ffffff');ground.material.needsUpdate=true;
+ stars.visible=!indoor;homeEarth.visible=place==='moon';lights.hemi.intensity=indoor?.6:place==='moon'?.15:.45;lights.key.color.set(place==='mars'?'#ffe2c4':'#ffffff');
+ const ext=shown*SC,bot=TOP-.7-ext;setSpring(.7+ext);
+ pointer.position.y=bot;rod.position.y=(bot+TOP-3.25-ext)/2;rod.scale.y=Math.max(.01,Math.abs(bot-(TOP-3.25-ext))+.01);
+ // hang masses below the hook (they move down with the spring)
+ const key=hang.join(',');if(key!==built){built=key;massPool.forEach(m=>sc.remove(m));massPool.length=0;hang.forEach((v,i)=>{const m=massMesh(v);m.traverse(o=>o.userData.pick='m'+i);m.userData.h=m.children[0].geometry.parameters.height;sc.add(m);massPool.push(m);});}
+ let y=TOP-3.3-ext;massPool.forEach(m=>{y-=.12;const h=m.userData.h;m.position.set(x,y-h/2,0);y-=h;});
+ // vector P from the centre of gravity
+ arrow.visible=vec&&hang.length>0;if(arrow.visible){const top=TOP-3.3-ext,gy=(top+y)/2,len=Math.max(.3,shown*.18);arrow.position.set(x,gy,.62);shaft.scale.y=len-.2;shaft.position.y=-(len-.2)/2;head.position.y=-len+.1;gDot.position.y=0;
+  G.label('P','P = '+num(P(),2)+' N',new V3(x+.2,gy-len,.62),{cls:'hot'});G.label('G','G',new V3(x+.15,gy,.62),{cls:'flat'});}
+ else{G.label('P','',null,{hidden:true});G.label('G','',null,{hidden:true});}
+ G.label('val',num(shown,2)+' N',new V3(x,TOP+.55,0),{});
+ G.label('pl',L(pl.t)+' · g = '+num(pl.g,1)+' N/kg',new V3(-1.6,6.85,0),{cls:'dark'});
+});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduPlay 3D · Système solaire</title><link rel="icon" href="../assets/logo.svg">
+<script src="../assets/eduplay.js" data-page="solar"></script>
+<script src="../assets/lab.js"></script>
+<link rel="stylesheet" href="../assets/lab.css">
+<script src="../assets/vendor/three.min.js"></script>
+<script src="../assets/vendor/three-addons.js"></script>
+<script src="../assets/lab3d.js"></script>
+<script src="../assets/textures/planets.js"></script>
+<style>.stage{background:radial-gradient(100% 90% at 50% 40%,#1a1640,#05040f 75%)}.stars{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20% 30%,#fff9,transparent),radial-gradient(1px 1px at 70% 20%,#fff8,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fffa,transparent),radial-gradient(1px 1px at 85% 65%,#fff7,transparent),radial-gradient(1px 1px at 10% 75%,#fff8,transparent),radial-gradient(1px 1px at 55% 50%,#fff6,transparent),radial-gradient(1.5px 1.5px at 92% 88%,#fff9,transparent),radial-gradient(1px 1px at 30% 10%,#fff7,transparent)}
+.plist{display:flex;flex-wrap:wrap;gap:6px}.plist button{border:1.5px solid #E3DDFB;background:#fff;border-radius:999px;min-height:38px;padding:0 11px;font-size:14px;display:inline-flex;align-items:center;gap:6px}.plist button[aria-pressed=true]{border-color:#4B33C9;background:#F3F0FF;font-weight:600}.plist i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.season{font-size:15px}.season b{font-size:18px}</style>
+</head>
+<body>
+<main class="lw">
+ <div class="lh"><span class="k" data-t="kick"></span><h1 data-t="title"></h1><p data-t="intro"></p></div>
+ <div class="lg">
+  <div class="stage" id="stage">
+   <div class="tl"><div><button class="sb" id="lab" aria-pressed="true" data-t="names"></button><button class="sb" id="pause" data-t="pause"></button></div><div><button class="sb" id="fe" aria-pressed="false" hidden data-t="fe"></button><button class="sb" id="zi">+</button><button class="sb" id="zo">−</button></div></div>
+   <div class="ro" id="ro"></div>
+   <div class="hint" data-t="hint"></div>
+  </div>
+  <aside class="side">
+   <div class="tabs"><button data-tab="sys" data-t="tSys"></button><button data-tab="earth" data-t="tEarth"></button><button data-tab="test" data-t="tTest"></button></div>
+   <div class="tab" id="tab-sys">
+    <div class="ctl"><label><span data-t="speed"></span>: <output id="oS"></output></label><input type="range" id="sp" min="1" max="120" value="20"></div>
+    <div class="plist" id="pl"></div>
+    <div class="info" id="info"></div>
+    <div id="steps"></div>
+   </div>
+   <div class="tab" id="tab-earth" hidden>
+    <div class="ctl"><label><span data-t="date"></span>: <output id="oD"></output></label><input type="range" id="day" min="1" max="365" value="172"></div>
+    <div class="ctl"><label><span data-t="hour"></span>: <output id="oH"></output></label><input type="range" id="hr" min="0" max="23.9" step="0.1" value="12"></div>
+    <div class="row"><button class="b g" id="play" data-t="play"></button><button class="b g" id="axis" aria-pressed="true" data-t="axis"></button></div>
+    <div class="box season" id="sea"></div>
+    <div class="row"><button class="b o" id="save" data-t="save"></button><span class="msg" id="msg"></span></div>
+    <canvas class="ch" id="ch"></canvas>
+    <p class="note" data-t="chN" style="margin:0;color:#5E5A7A;font-size:14px"></p>
+   </div>
+   <div class="tab" id="tab-test" hidden><div id="quiz"></div></div>
+  </aside>
+ </div>
+ <h2 class="sec" data-t="remT"></h2>
+ <div class="learn">
+  <div><h3 data-t="c1t"></h3><p data-t="c1"></p></div>
+  <div><h3 data-t="c2t"></h3><p data-t="c2"></p></div>
+  <div><h3 data-t="c3t"></h3><p data-t="c3"></p></div>
+  <div><h3 data-t="c4t"></h3><p data-t="c4"></p></div>
+ </div>
+ <p class="credit" data-t="credit"></p>
+</main>
+<script>
+EP.text({
+ credit:{ar:'صور الكواكب والأرض: وكالة NASA (ملكية عامة). الأحجام والمسافات غير حقيقية لكي يظهر كل شيء.',fr:'Images des planètes et de la Terre : NASA (domaine public). Tailles et distances non réelles pour tout montrer.',en:'Planet and Earth images: NASA (public domain). Sizes and distances are not to scale so everything fits.'},
+ fe:{ar:'🔍 قرّب الأرض',fr:'🔍 Zoom sur la Terre',en:'🔍 Zoom on Earth'},
+ kick:{ar:'الابتدائي (5 و6) · النشاط العلمي · الأرض في النظام الشمسي',fr:'Primaire (5e-6e) · Éveil scientifique · La Terre dans le système solaire',en:'Primary (grades 5–6) · Science · Earth in the solar system'},
+ title:{ar:'المجموعة الشمسية ودوران الأرض',fr:'Le système solaire et la Terre',en:'The solar system and the Earth'},
+ intro:{ar:'ثمانية كواكب تدور حول نجم واحد: الشمس. المس كوكبًا لتعرفه، ثم انتقل إلى «الأرض والفصول» لترى كيف يصنع دوران الأرض الليل والنهار والفصول في المغرب.',fr:'Huit planètes tournent autour d’une étoile : le Soleil. Touche une planète pour la découvrir, puis passe à « La Terre et les saisons » pour voir comment la Terre fait le jour, la nuit et les saisons au Maroc.',en:'Eight planets circle one star: the Sun. Tap a planet to discover it, then open “Earth & seasons” to see how the Earth makes day, night and the seasons in Morocco.'},
+ names:{ar:'🏷️ الأسماء',fr:'🏷️ Noms',en:'🏷️ Names'},pause:{ar:'⏯️ إيقاف/تشغيل',fr:'⏯️ Pause',en:'⏯️ Pause'},hint:{ar:'اسحب للتدوير · المس كوكبًا لتعرفه',fr:'Fais glisser pour tourner · touche une planète',en:'Drag to turn · tap a planet'},
+ tSys:{ar:'الكواكب',fr:'Planètes',en:'Planets'},tEarth:{ar:'الأرض والفصول',fr:'Terre et saisons',en:'Earth & seasons'},tTest:{ar:'اختبار',fr:'Test',en:'Quiz'},
+ speed:{ar:'سرعة الزمن',fr:'Vitesse du temps',en:'Time speed'},perS:{ar:'{d} يوم في الثانية',fr:'{d} jours par seconde',en:'{d} days per second'},
+ date:{ar:'التاريخ',fr:'Date',en:'Date'},hour:{ar:'الساعة في المغرب',fr:'Heure au Maroc',en:'Time in Morocco'},play:{ar:'▶️ شغّل الأيام',fr:'▶️ Faire défiler',en:'▶️ Play days'},axis:{ar:'🧭 محور الأرض',fr:'🧭 Axe de la Terre',en:'🧭 Earth’s axis'},
+ save:{ar:'📌 احفظ طول النهار',fr:'📌 Enregistrer la durée du jour',en:'📌 Save day length'},saved:{ar:'حُفظ: {d}',fr:'Enregistré : {d}',en:'Saved: {d}'},
+ chN:{ar:'المنحنى: عدد ساعات النهار في المغرب (خط عرض 32° شمالًا) حسب الشهر.',fr:'Courbe : durée du jour au Maroc (latitude 32° N) selon le mois.',en:'Graph: hours of daylight in Morocco (latitude 32° N) by month.'},
+ day:{ar:'☀️ نهار في المغرب',fr:'☀️ Il fait jour au Maroc',en:'☀️ Daytime in Morocco'},night:{ar:'🌙 ليل في المغرب',fr:'🌙 Il fait nuit au Maroc',en:'🌙 Night-time in Morocco'},
+ dl:{ar:'طول النهار',fr:'Durée du jour',en:'Daylight'},
+ sum:{ar:'الصيف: يميل نصف الكرة الشمالي نحو الشمس، فتصل الأشعة شبه عمودية والنهار طويل.',fr:'Été : l’hémisphère Nord penche vers le Soleil ; les rayons arrivent presque droits et les jours sont longs.',en:'Summer: the northern half tilts towards the Sun; rays arrive almost straight and days are long.'},
+ win:{ar:'الشتاء: يميل نصف الكرة الشمالي بعيدًا عن الشمس، فتصل الأشعة مائلة والنهار قصير.',fr:'Hiver : l’hémisphère Nord penche loin du Soleil ; les rayons sont inclinés et les jours courts.',en:'Winter: the northern half tilts away from the Sun; rays are slanted and days are short.'},
+ spr:{ar:'الربيع: الليل والنهار متقاربان، والحرارة معتدلة.',fr:'Printemps : jour et nuit sont presque égaux, il fait doux.',en:'Spring: day and night are almost equal, mild weather.'},
+ aut:{ar:'الخريف: الليل والنهار متقاربان، والنهار يقصر يومًا بعد يوم.',fr:'Automne : jour et nuit presque égaux, les jours raccourcissent.',en:'Autumn: day and night are almost equal, days get shorter.'},
+ sSum:{ar:'الصيف',fr:'Été',en:'Summer'},sWin:{ar:'الشتاء',fr:'Hiver',en:'Winter'},sSpr:{ar:'الربيع',fr:'Printemps',en:'Spring'},sAut:{ar:'الخريف',fr:'Automne',en:'Autumn'},
+ remT:{ar:'ما يجب أن أتذكره',fr:'À retenir',en:'Remember'},
+ c1t:{ar:'الشمس نجم',fr:'Le Soleil est une étoile',en:'The Sun is a star'},c1:{ar:'كرة غازية ملتهبة تعطينا الضوء والحرارة، وهي المصدر الرئيسي للطاقة على الأرض.',fr:'Une boule de gaz brûlante qui nous donne lumière et chaleur : la principale source d’énergie sur Terre.',en:'A ball of glowing gas that gives us light and heat: the main source of energy on Earth.'},
+ c2t:{ar:'ثمانية كواكب',fr:'Huit planètes',en:'Eight planets'},c2:{ar:'عطارد، الزهرة، الأرض، المريخ (صخرية)، ثم المشتري، زحل، أورانوس، نبتون (غازية عملاقة).',fr:'Mercure, Vénus, Terre, Mars (rocheuses), puis Jupiter, Saturne, Uranus, Neptune (géantes gazeuses).',en:'Mercury, Venus, Earth, Mars (rocky), then Jupiter, Saturn, Uranus, Neptune (gas giants).'},
+ c3t:{ar:'الليل والنهار',fr:'Le jour et la nuit',en:'Day and night'},c3:{ar:'تدور الأرض حول نفسها في 24 ساعة تقريبًا: الوجه المقابل للشمس في النهار والآخر في الليل.',fr:'La Terre tourne sur elle-même en 24 h environ : la face éclairée est dans le jour, l’autre dans la nuit.',en:'The Earth spins in about 24 hours: the lit side has day, the other side night.'},
+ c4t:{ar:'السنة والفصول',fr:'L’année et les saisons',en:'The year and seasons'},c4:{ar:'تدور الأرض حول الشمس في 365 يومًا وربع، ومحورها مائل بنحو 23 درجة، فتتعاقب الفصول.',fr:'La Terre tourne autour du Soleil en 365 jours et un quart, axe incliné d’environ 23° : d’où les saisons.',en:'The Earth orbits the Sun in 365¼ days with its axis tilted about 23°: that gives the seasons.'},
+ kind:{ar:'النوع',fr:'Type',en:'Type'},diam:{ar:'القطر',fr:'Diamètre',en:'Diameter'},dist:{ar:'البعد عن الشمس',fr:'Distance au Soleil',en:'Distance from the Sun'},rot:{ar:'يدور حول نفسه في',fr:'Tourne sur elle-même en',en:'Spins once in'},yr:{ar:'يدور حول الشمس في',fr:'Fait le tour du Soleil en',en:'Orbits the Sun in'},moons:{ar:'الأقمار',fr:'Lunes',en:'Moons'},know:{ar:'هل تعلم؟',fr:'Le sais-tu ?',en:'Did you know?'},
+ pick:{ar:'اختر الشمس أو كوكبًا',fr:'Choisis le Soleil ou une planète',en:'Pick the Sun or a planet'},pickD:{ar:'المس جسمًا في المشهد أو من القائمة. الأحجام والمسافات مصغّرة ليظهر الكل معًا.',fr:'Touche un astre dans la scène ou dans la liste. Tailles et distances sont réduites pour tout voir ensemble.',en:'Tap an object in the scene or in the list. Sizes and distances are shrunk so everything fits.'}
+});
+const RK=['صخري','rocheuse','rocky'], GS=['غازي عملاق','géante gazeuse','gas giant'];
+const PLN=[
+ {id:'sun',n:['الشمس','Soleil','Sun'],c:'#ffb020',r:1.15,a:0,k:['نجم','étoile','star'],d:'1 392 000 km',dist:'—',rot:['حوالي 27 يومًا','environ 27 jours','about 27 days'],yr:'—',m:'—',f:['ضوء الشمس يصلنا في حوالي 8 دقائق و20 ثانية.','La lumière du Soleil met environ 8 min 20 s pour nous parvenir.','Sunlight takes about 8 min 20 s to reach us.']},
+ {id:'mercury',n:['عطارد','Mercure','Mercury'],c:'#a39c94',r:.13,a:2.2,p:.241,k:RK,d:'4 879 km',dist:['58 مليون كلم','58 millions de km','58 million km'],rot:['58,6 يومًا','58,6 jours','58.6 days'],yr:['88 يومًا','88 jours','88 days'],m:'0',f:['أقرب كوكب إلى الشمس وأصغرها، بلا غلاف جوي تقريبًا.','La plus proche du Soleil et la plus petite, presque sans atmosphère.','Closest to the Sun and the smallest, with almost no atmosphere.']},
+ {id:'venus',n:['الزهرة','Vénus','Venus'],c:'#e6c27c',r:.22,a:3.3,p:.615,k:RK,d:'12 104 km',dist:['108 ملايين كلم','108 millions de km','108 million km'],rot:['243 يومًا','243 jours','243 days'],yr:['225 يومًا','225 jours','225 days'],m:'0',f:['أسخن كوكب (حوالي 465°C) بسبب غلافها الجوي الكثيف.','La planète la plus chaude (environ 465 °C) à cause de son atmosphère épaisse.','The hottest planet (about 465 °C) because of its thick atmosphere.']},
+ {id:'earth',n:['الأرض','Terre','Earth'],c:'#3f7fe0',r:.24,a:4.4,p:1,k:RK,d:'12 742 km',dist:['150 مليون كلم','150 millions de km','150 million km'],rot:['24 ساعة تقريبًا','24 h environ','about 24 h'],yr:['365 يومًا وربع','365 jours et un quart','365¼ days'],m:'1',f:['الكوكب الوحيد المعروف بالماء السائل على سطحه وبالحياة.','La seule planète connue avec de l’eau liquide en surface et de la vie.','The only known planet with liquid surface water and life.']},
+ {id:'mars',n:['المريخ','Mars','Mars'],c:'#d0603a',r:.17,a:5.5,p:1.881,k:RK,d:'6 779 km',dist:['228 مليون كلم','228 millions de km','228 million km'],rot:['24 ساعة و37 دقيقة','24 h 37 min','24 h 37 min'],yr:['687 يومًا','687 jours','687 days'],m:'2',f:['لونه أحمر بسبب أكسيد الحديد (الصدأ) في تربته.','Sa couleur rouge vient de l’oxyde de fer (rouille) de son sol.','Its red colour comes from iron oxide (rust) in its soil.']},
+ {id:'jupiter',n:['المشتري','Jupiter','Jupiter'],c:'#d6a575',r:.62,a:7.1,p:11.86,k:GS,d:'139 820 km',dist:['778 مليون كلم','778 millions de km','778 million km'],rot:['حوالي 10 ساعات','environ 10 h','about 10 h'],yr:['12 سنة تقريبًا','environ 12 ans','about 12 years'],m:['أكثر من 90','plus de 90','more than 90'],f:['أكبر كوكب: يتسع لأكثر من 1000 أرض. فيه عاصفة عملاقة اسمها البقعة الحمراء.','La plus grosse planète : plus de 1 000 Terres y tiendraient. Elle a une tempête géante, la Grande Tache rouge.','The biggest planet: over 1,000 Earths would fit inside. It has a giant storm, the Great Red Spot.']},
+ {id:'saturn',n:['زحل','Saturne','Saturn'],c:'#e6cf8f',r:.52,a:8.7,p:29.46,k:GS,d:'116 460 km',dist:['1,4 مليار كلم','1,4 milliard de km','1.4 billion km'],rot:['حوالي 10 ساعات ونصف','environ 10 h 30','about 10.5 h'],yr:['29 سنة ونصف','29 ans et demi','29.5 years'],m:['أكثر من 140','plus de 140','more than 140'],f:['حلقاته الجميلة مكوّنة من قطع جليد وصخور.','Ses beaux anneaux sont faits de morceaux de glace et de roche.','Its beautiful rings are made of chunks of ice and rock.'],ring:1},
+ {id:'uranus',n:['أورانوس','Uranus','Uranus'],c:'#93dbe2',r:.36,a:10.1,p:84,k:GS,d:'50 724 km',dist:['2,9 مليار كلم','2,9 milliards de km','2.9 billion km'],rot:['17 ساعة','17 h','17 h'],yr:['84 سنة','84 ans','84 years'],m:['أكثر من 25','plus de 25','more than 25'],f:['يدور وهو مستلقٍ على جنبه، فمحوره شبه أفقي.','Il tourne couché sur le côté : son axe est presque horizontal.','It spins lying on its side: its axis is almost flat.']},
+ {id:'neptune',n:['نبتون','Neptune','Neptune'],c:'#4a6fe3',r:.35,a:11.3,p:164.8,k:GS,d:'49 244 km',dist:['4,5 مليار كلم','4,5 milliards de km','4.5 billion km'],rot:['16 ساعة','16 h','16 h'],yr:['165 سنة','165 ans','165 years'],m:['أكثر من 14','plus de 14','more than 14'],f:['أبعد كوكب، ورياحه أقوى رياح في المجموعة الشمسية.','La plus lointaine ; ses vents sont les plus forts du système solaire.','The farthest planet, with the strongest winds in the solar system.']}
+];
+const STEPS=[['المس الشمس واقرأ بطاقتها.','Touche le Soleil et lis sa fiche.','Tap the Sun and read its card.'],['جد الكوكب الثالث من الشمس.','Trouve la 3e planète depuis le Soleil.','Find the 3rd planet from the Sun.'],['جد أكبر كوكب في المجموعة الشمسية.','Trouve la plus grosse planète.','Find the biggest planet.'],['افتح «الأرض والفصول» وغيّر الساعة: متى يكون نهار في المغرب؟','Ouvre « Terre et saisons » et change l’heure : quand fait-il jour au Maroc ?','Open “Earth & seasons” and change the hour: when is it day in Morocco?'],['احفظ طول النهار في 4 أشهر مختلفة وقارن الصيف بالشتاء.','Enregistre la durée du jour pour 4 mois et compare été et hiver.','Save the day length for 4 months and compare summer and winter.'],['أجب عن أسئلة الاختبار.','Réponds au test.','Take the quiz.']];
+const Q=[
+ {q:['الكوكب الثالث من الشمس هو:','La 3e planète depuis le Soleil est :','The 3rd planet from the Sun is:'],o:[['الأرض','la Terre','Earth'],['المريخ','Mars','Mars'],['الزهرة','Vénus','Venus']],ex:['الترتيب: عطارد، الزهرة، الأرض...','Ordre : Mercure, Vénus, Terre…','Order: Mercury, Venus, Earth…']},
+ {q:['أكبر كوكب في المجموعة الشمسية:','La plus grosse planète :','The biggest planet:'],o:[['المشتري','Jupiter','Jupiter'],['زحل','Saturne','Saturn'],['الأرض','la Terre','Earth']],ex:['المشتري عملاق غازي قطره نحو 11 مرة قطر الأرض.','Jupiter est une géante gazeuse, environ 11 fois plus large que la Terre.','Jupiter is a gas giant about 11 times wider than Earth.']},
+ {q:['الشمس هي:','Le Soleil est :','The Sun is:'],o:[['نجم','une étoile','a star'],['كوكب','une planète','a planet'],['قمر','une lune','a moon']],ex:['الشمس نجم يعطي الضوء والحرارة.','Le Soleil est une étoile qui produit lumière et chaleur.','The Sun is a star that makes light and heat.']},
+ {q:['سبب تعاقب الليل والنهار:','Le jour et la nuit sont dus à :','Day and night are caused by:'],o:[['دوران الأرض حول نفسها','la rotation de la Terre sur elle-même','the Earth spinning on itself'],['دوران الأرض حول الشمس','la révolution autour du Soleil','the Earth orbiting the Sun'],['حركة القمر','le mouvement de la Lune','the Moon’s motion']],ex:['دورة كاملة حول نفسها في 24 ساعة تقريبًا.','Un tour sur elle-même en 24 h environ.','One full spin in about 24 hours.']},
+ {q:['تدور الأرض حول الشمس في:','La Terre fait le tour du Soleil en :','The Earth goes round the Sun in:'],o:[['365 يومًا وربع','365 jours et un quart','365¼ days'],['24 ساعة','24 heures','24 hours'],['30 يومًا','30 jours','30 days']],ex:['هذه هي السنة.','C’est une année.','That is one year.']},
+ {q:['سبب الفصول هو:','Les saisons sont dues à :','The seasons are caused by:'],o:[['ميل محور الأرض أثناء دورانها حول الشمس','l’inclinaison de l’axe de la Terre pendant sa révolution','the tilt of Earth’s axis as it orbits'],['اقتراب الأرض وابتعادها كثيرًا عن الشمس','la Terre qui s’approche et s’éloigne beaucoup du Soleil','Earth getting much closer and farther'],['دوران القمر','la rotation de la Lune','the Moon spinning']],ex:['الميل يغيّر زاوية الأشعة وطول النهار.','L’inclinaison change l’angle des rayons et la durée du jour.','The tilt changes the angle of sunlight and the day length.']},
+ {q:['الكوكب الأحمر هو:','La planète rouge est :','The red planet is:'],o:[['المريخ','Mars','Mars'],['المشتري','Jupiter','Jupiter'],['نبتون','Neptune','Neptune']],ex:['لونه من أكسيد الحديد في تربته.','Sa couleur vient de l’oxyde de fer de son sol.','Its colour comes from iron oxide in its soil.']},
+ {q:['في المغرب يكون النهار أطول في:','Au Maroc, les jours sont les plus longs en :','In Morocco the days are longest in:'],o:[['يونيو (الصيف)','juin (été)','June (summer)'],['دجنبر (الشتاء)','décembre (hiver)','December (winter)'],['مارس','mars','March']],ex:['في 21 يونيو يقارب النهار 14 ساعة في المغرب.','Le 21 juin, le jour dure près de 14 h au Maroc.','On 21 June daylight lasts nearly 14 hours in Morocco.']}
+];
+const MON=[['يناير','janv.','Jan'],['فبراير','févr.','Feb'],['مارس','mars','Mar'],['أبريل','avr.','Apr'],['ماي','mai','May'],['يونيو','juin','Jun'],['يوليوز','juil.','Jul'],['غشت','août','Aug'],['شتنبر','sept.','Sep'],['أكتوبر','oct.','Oct'],['نونبر','nov.','Nov'],['دجنبر','déc.','Dec']];
+addEventListener('ep:ready',()=>{
+const $=Lab.$, T=EP.t, L=EP.L, num=Lab.num, V=Lab.v;
+let mode='sys', sel=null, names=true, run=true, days=0, speed=20, day=172, hour=12, playing=false, axis=true, saved={};
+const st=Lab.steps($('steps'),STEPS);
+const show=Lab.tabs();
+$('pl').innerHTML=PLN.map(p=>`<button data-p="${p.id}" aria-pressed="false"><i style="background:${p.c}"></i>${esc(L(p.n))}</button>`).join('');function esc(t){return EP.esc(t);}
+$('pl').onclick=e=>{const b=e.target.closest('[data-p]');if(b)choose(b.dataset.p);};
+function choose(id){sel=id;if(typeof labels==='function')try{labels();}catch(e){}document.querySelectorAll('#pl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===id));info();if(id==='sun')st.done(0);if(id==='earth')st.done(1);if(id==='jupiter')st.done(2);}
+function info(){const p=PLN.find(x=>x.id===sel),el=$('info');
+ if(!p){el.style.setProperty('--c','#4B33C9');el.innerHTML=`<b class="n">${esc(T('pick'))}</b><p style="margin:4px 0 0">${esc(T('pickD'))}</p>`;return;}
+ el.style.setProperty('--c',p.c==='#e6cf8f'||p.c==='#e6c27c'?'#b8861b':p.c);
+ const rank=PLN.indexOf(p);
+ el.innerHTML=`<b class="n">${esc(L(p.n))}${rank?` <small style="font-size:14px;color:#5E5A7A">· ${rank}/8</small>`:''}</b><dl><dt>${esc(T('kind'))}</dt><dd>${esc(L(p.k))}</dd><dt>${esc(T('diam'))}</dt><dd dir="ltr" style="text-align:start">${p.d}</dd><dt>${esc(T('dist'))}</dt><dd>${esc(L(p.dist))}</dd><dt>${esc(T('rot'))}</dt><dd>${esc(L(p.rot))}</dd><dt>${esc(T('yr'))}</dt><dd>${esc(L(p.yr))}</dd><dt>${esc(T('moons'))}</dt><dd>${esc(L(p.m))}</dd><dt>${esc(T('know'))}</dt><dd>${esc(L(p.f))}</dd></dl>`;
+ EP.say(L(p.n)+'. '+L(p.f));}
+info();
+$('sp').oninput=e=>{speed=+e.target.value;$('oS').textContent=T('perS',{d:speed});};$('sp').oninput({target:$('sp')});
+$('lab').onclick=()=>{names=!names;$('lab').setAttribute('aria-pressed',names);};
+$('pause').onclick=()=>{run=!run;};
+// Earth & seasons
+const PHI=32*Math.PI/180, TILT=23.44*Math.PI/180;
+const decl=N=>TILT*Math.sin(2*Math.PI*(284+N)/365);
+const daylen=N=>{const x=-Math.tan(PHI)*Math.tan(decl(N));return 24*Math.acos(Math.max(-1,Math.min(1,x)))/Math.PI;};
+const dateOf=N=>{const d=new Date(2025,0,N);return d.getDate()+' '+L(MON[d.getMonth()]);};
+const hm=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return String(H).padStart(2,'0')+':'+String(M%60).padStart(2,'0');};
+const season=N=>N>=172&&N<266?'sum':N>=266&&N<355?'aut':N>=80&&N<172?'spr':'win';
+function earthUI(){
+ $('oD').textContent=dateOf(day);$('oH').textContent=hm(hour);
+ const sk=season(day),k={sum:'sSum',win:'sWin',spr:'sSpr',aut:'sAut'}[sk];
+ $('sea').innerHTML=`<b>${esc(T(k))}</b> · ${esc(T('dl'))}: <b dir="ltr">${hm(daylen(day))}</b><br>${esc(T(sk))}`;
+ const pts=Object.entries(saved).map(([m,v])=>[+m+1,v]);
+ const line=[];for(let n=1;n<=365;n+=5)line.push([1+n/365*12,daylen(n)]);
+ Lab.chart($('ch'),{pts,xl:L(['الشهر','mois','month']),yl:L(['ساعات','heures','hours']),xmax:13,ymax:16,fit:false,line,color:'#FF7A30'});
+}
+$('day').oninput=e=>{day=+e.target.value;earthUI();};$('hr').oninput=e=>{hour=+e.target.value;earthUI();if(Math.abs(hour-12)>5)st.done(3);};
+$('play').onclick=()=>{playing=!playing;};$('axis').onclick=()=>{axis=!axis;$('axis').setAttribute('aria-pressed',axis);};
+$('save').onclick=()=>{const m=new Date(2025,0,day).getMonth();saved[m]=+daylen(day).toFixed(2);$('msg').textContent=T('saved',{d:dateOf(day)+' → '+hm(daylen(day))});earthUI();if(Object.keys(saved).length>=4)st.done(4);};
+earthUI();
+Lab.quiz($('quiz'),Q,()=>st.done(5));
+/* ---------- real-time 3D scene (three.js, NASA textures) ---------- */
+const THREE=window.THREE;
+if(!L3.ok){$('stage').insertAdjacentHTML('beforeend','<div class="nogl" style="display:grid">'+esc(L(['هذا الجهاز لا يدعم العرض ثلاثي الأبعاد (WebGL).','Cet appareil ne gère pas la 3D (WebGL).','This device cannot show 3D (WebGL).']))+'</div>');return;}
+const V3=THREE.Vector3;
+const W=L3.viewer($('stage'),{yaw:-.4,pitch:.5,dist:19,minDist:3,maxDist:40,env:false,exposure:1.1,near:.02,far:900});
+W.scene.add(new THREE.AmbientLight('#8890b0',.12));
+const sunL=new THREE.PointLight('#fff6e8',3.2,0,0);W.scene.add(sunL);
+$('zi').onclick=()=>W.zoom(.85);$('zo').onclick=()=>W.zoom(1.18);
+// stars
+{const n=2600,p=new Float32Array(n*3),c=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=300,s=Math.sqrt(1-u*u);p.set([r*s*Math.cos(a),r*u,r*s*Math.sin(a)],i*3);const b=.35+Math.random()*.65,t=Math.random();c.set([b*(t>.85?1:.85+.15*t),b*.92,b*(t<.15?1:.9)],i*3);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+ W.scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:1.6,sizeAttenuation:false,vertexColors:true,depthWrite:false})));}
+// procedural surfaces for bodies without a NASA map in this package
+const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
+const craters=(base,dark,n)=>L3.canvasTex(1024,512,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){g.fillStyle=`rgba(${rnd()>.5?255:0},${rnd()>.5?255:0},${rnd()>.5?255:0},.035)`;g.fillRect(rnd()*w,rnd()*h,2+rnd()*6,2+rnd()*4);}
+ for(let i=0;i<14;i++){g.fillStyle=dark;g.globalAlpha=.25;g.beginPath();g.ellipse(rnd()*w,h*.2+rnd()*h*.6,30+rnd()*90,18+rnd()*40,rnd()*3,0,7);g.fill();}g.globalAlpha=1;
+ for(let i=0;i<n;i++){const x=rnd()*w,y=rnd()*h,r=1.5+Math.pow(rnd(),3)*16;const gr=g.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);gr.addColorStop(0,'rgba(0,0,0,.28)');gr.addColorStop(.8,'rgba(0,0,0,.08)');gr.addColorStop(1,'rgba(255,255,255,.18)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}});
+const bands=(cols,turb)=>L3.canvasTex(1024,512,(g,w,h)=>{for(let y=0;y<h;y++){const t=y/h,k=Math.floor((Math.sin(t*turb)*.5+.5)*(cols.length-1)+.5);g.fillStyle=cols[k];g.fillRect(0,y,w,1);}g.globalAlpha=.06;for(let i=0;i<3000;i++){g.fillStyle=rnd()>.5?'#fff':'#000';g.fillRect(rnd()*w,rnd()*h,20+rnd()*60,1+rnd()*2);}g.globalAlpha=1;});
+const sunTex=L3.canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#ffb22e';g.fillRect(0,0,w,h);for(let i=0;i<26000;i++){const x=rnd()*w,y=rnd()*h,r=1+rnd()*3.5;g.fillStyle=rnd()>.5?'rgba(255,240,170,.35)':'rgba(220,90,10,.3)';g.beginPath();g.arc(x,y,r,0,7);g.fill();}for(let i=0;i<10;i++){g.fillStyle='rgba(120,40,0,.55)';g.beginPath();g.arc(rnd()*w,h*.35+rnd()*h*.3,2+rnd()*5,0,7);g.fill();}});
+const T_=k=>L3.img(k)?L3.tex(L3.img(k)):null;
+const TEX={mercury:craters('#9d968e','#5b5650',260),venus:T_('venus'),earth:T_('earth'),mars:T_('mars'),jupiter:T_('jupiter'),saturn:T_('saturn'),uranus:bands(['#a9e3ea','#9fd8e0','#b4e8ee','#98d0da'],22),neptune:T_('neptune')};
+const TILTD={mercury:0,venus:177,earth:23.4,mars:25,jupiter:3,saturn:26.7,uranus:97.8,neptune:28.3};
+const SPIN={mercury:.02,venus:-.01,earth:1,mars:1,jupiter:2.4,saturn:2.2,uranus:-1.4,neptune:1.5};
+const sys=new THREE.Group(),ses=new THREE.Group();W.scene.add(sys);W.scene.add(ses);
+const hitM=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+const sunMesh=()=>{const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.SphereGeometry(1,64,40),new THREE.MeshBasicMaterial({map:sunTex,toneMapped:false,color:'#fff3d6'})));const a=L3.glowSprite('#ffb347',5.2);a.material.opacity=.85;g.add(a);const b=L3.glowSprite('#ffe9a8',2.6);g.add(b);return g;};
+const sun=sunMesh();sun.scale.setScalar(PLN[0].r);sun.children[0].userData.pick='sun';sys.add(sun);
+const bodies={};
+PLN.slice(1).forEach(p=>{const holder=new THREE.Group(),tilt=new THREE.Group(),spin=new THREE.Group();holder.add(tilt);tilt.add(spin);tilt.rotation.z=-TILTD[p.id]*Math.PI/180;
+ const m=new THREE.Mesh(new THREE.SphereGeometry(p.r,64,40),new THREE.MeshStandardMaterial({map:TEX[p.id],color:TEX[p.id]?'#ffffff':p.c,roughness:p.id==='earth'?.75:.95,metalness:0}));m.userData.pick=p.id;spin.add(m);
+ if(p.id==='earth'&&L3.img('clouds')){const cl=new THREE.Mesh(new THREE.SphereGeometry(p.r*1.015,64,40),new THREE.MeshStandardMaterial({color:'#fff',alphaMap:L3.tex(L3.img('clouds'),{linear:true}),transparent:true,depthWrite:false,roughness:1}));spin.add(cl);}
+ if(p.ring){const rg=new THREE.RingGeometry(p.r*1.25,p.r*2.25,128,1),pos=rg.attributes.position,uv=rg.attributes.uv;for(let i=0;i<pos.count;i++){const r=Math.hypot(pos.getX(i),pos.getY(i));uv.setXY(i,(r-p.r*1.25)/(p.r*1.0),.5);}
+  const rt=L3.canvasTex(512,8,(g,w,h)=>{for(let x=0;x<w;x++){const t=x/w;let a=.55+.35*Math.sin(t*60)*Math.sin(t*13);if(t>.62&&t<.67)a=.05;if(t<.06)a*=t/.06;if(t>.94)a*=(1-t)/.06;const c=Math.round(200+40*Math.sin(t*25));g.fillStyle=`rgba(${c},${c-18},${c-55},${Math.max(0,a)})`;g.fillRect(x,0,1,h);}});
+  const ring=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({map:rt,color:'#d8cfb6',transparent:true,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.userData.pick=p.id;tilt.add(ring);}
+ const hit=new THREE.Mesh(new THREE.SphereGeometry(Math.max(p.r*1.6,.38),16,10),hitM);hit.userData.pick=p.id;holder.add(hit);
+ const orb=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:180},(_,i)=>new V3(p.a*Math.cos(i/180*Math.PI*2),0,p.a*Math.sin(i/180*Math.PI*2)))),new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.16}));
+ sys.add(orb);sys.add(holder);bodies[p.id]={p,holder,spin,orb};});
+const moonTex=craters('#a9a9a6','#4d4d4b',340);
+const moon=new THREE.Mesh(new THREE.SphereGeometry(.065,32,20),new THREE.MeshStandardMaterial({map:moonTex,roughness:1}));sys.add(moon);
+W.onPick=h=>{if(h&&mode==='sys')choose(h.pick.userData.pick);};
+// labels
+function labels(){PLN.forEach(p=>{const b=bodies[p.id];W.label(p.id,L(p.n),()=>p.id==='sun'?new V3(0,p.r+.45,0):b.holder.position.clone().add(new V3(0,p.r*(p.ring?1.2:1)+.32,0)),{hidden:!(names&&mode==='sys'),cls:sel===p.id?'hot':'dark',onClick:()=>choose(p.id)});});}
+// ---- Earth & seasons scene ----
+const sun2=sunMesh();sun2.scale.setScalar(1.1);ses.add(sun2);
+const R=6;ses.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:240},(_,i)=>new V3(R*Math.cos(i/240*Math.PI*2),0,R*Math.sin(i/240*Math.PI*2)))),new THREE.LineBasicMaterial({color:'#fff',transparent:true,opacity:.25})));
+const A=new V3(Math.sin(TILT),Math.cos(TILT),0);
+const eHold=new THREE.Group(),eTilt=new THREE.Group(),eSpin=new THREE.Group();eHold.add(eTilt);eTilt.add(eSpin);ses.add(eHold);
+eTilt.quaternion.setFromUnitVectors(new V3(0,1,0),A);
+const er=.75, earth=new THREE.Mesh(new THREE.SphereGeometry(er,96,64),new THREE.MeshStandardMaterial({map:TEX.earth,roughness:.8}));eSpin.add(earth);
+if(L3.img('clouds'))eSpin.add(new THREE.Mesh(new THREE.SphereGeometry(er*1.012,96,64),new THREE.MeshStandardMaterial({color:'#fff',alphaMap:L3.tex(L3.img('clouds'),{linear:true}),transparent:true,depthWrite:false,roughness:1,opacity:.9})));
+const axisM=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,2.6,12),new THREE.MeshBasicMaterial({color:'#ffd23f',toneMapped:false}));eTilt.add(axisM);
+const eq=new THREE.Mesh(new THREE.TorusGeometry(er*1.02,.006,6,128),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.6}));eq.rotation.x=Math.PI/2;eTilt.add(eq);
+const LAT=32,LON=-7, mDir=new V3(Math.cos(LAT*Math.PI/180)*Math.cos(LON*Math.PI/180),Math.sin(LAT*Math.PI/180),-Math.cos(LAT*Math.PI/180)*Math.sin(LON*Math.PI/180));
+const pin=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),new THREE.MeshBasicMaterial({color:'#ff7a30',toneMapped:false}));pin.position.copy(mDir).multiplyScalar(er*1.02);eSpin.add(pin);
+const pinGlow=L3.glowSprite('#ff7a30',.35);pin.add(pinGlow);
+[[172,'sSum'],[266,'sAut'],[355,'sWin'],[80,'sSpr']].forEach(([N,k])=>{const th=Math.PI+2*Math.PI*(N-172)/365.25;W.label('s'+k,T(k)+' · '+dateOf(N),new V3(R*Math.cos(th),-1.05,-R*Math.sin(th)),{cls:'dark',hidden:true});});
+const tmpQ=new THREE.Quaternion(),pW=new V3();
+function setMode(m){sys.visible=m==='sys';ses.visible=m!=='sys';sunL.position.set(0,0,0);labels();['sSum','sAut','sWin','sSpr'].forEach(k=>{const L_=W.labels.get('s'+k);if(L_)L_.d.hidden=m==='sys';});
+ W.label('north',L(['الشمال','Nord','North']),()=>eTilt.localToWorld(new V3(0,1.45,0)),{hidden:m==='sys'||!axis,cls:'dark'});
+ W.label('ma',L(['المغرب','Maroc','Morocco']),()=>pin.getWorldPosition(pW),{hidden:m==='sys',cls:'hot'});
+ follow=false;$('fe').hidden=m==='sys';$('fe').setAttribute('aria-pressed',false);
+ W.fly(m==='sys'?{dist:19,pitch:.5,target:[0,0,0]}:{dist:18.5,pitch:.5,target:[0,0,0]});}
+let follow=false;
+$('fe').onclick=()=>{follow=!follow;$('fe').setAttribute('aria-pressed',follow);if(!follow)W.fly({dist:18.5,pitch:.5,target:[0,0,0]});else{const d=eHold.position.clone().negate();W.fly({dist:4.2,target:eHold.position.clone(),yaw:Math.atan2(d.x,d.z)+.75,pitch:.35});}};
+addEventListener('lab:tab',e=>{if(e.detail!=='test'){mode=e.detail;setMode(mode);}});
+setMode('sys');
+W.onFrame((dt,t)=>{
+ if(mode==='sys'){
+  if(run)days+=dt*speed*(EP.calm?.25:1);
+  sun.children[0].rotation.y+=dt*.03;
+  PLN.slice(1).forEach(p=>{const b=bodies[p.id],a=days/365.25/p.p*Math.PI*2+PLN.indexOf(p)*2.1;b.holder.position.set(p.a*Math.cos(a),0,-p.a*Math.sin(a));
+   if(run)b.spin.rotation.y+=dt*SPIN[p.id]*(EP.calm?.2:1)*Math.min(3,speed/20);b.orb.material.opacity=sel===p.id?.55:.16;});
+  const e=bodies.earth.holder.position,mt=days/27.3*Math.PI*2;moon.position.set(e.x+.45*Math.cos(mt),.05,e.z+.45*Math.sin(mt));
+ } else {
+  if(playing){day+=dt*(EP.calm?6:20);if(day>365)day-=365;$('day').value=Math.round(day);earthUI();}
+  const th=Math.PI+2*Math.PI*(day-172)/365.25;eHold.position.set(R*Math.cos(th),0,-R*Math.sin(th));
+  // spin so that Morocco faces the Sun at local noon
+  const d=eHold.position.clone().negate().normalize();tmpQ.copy(eTilt.quaternion).invert();d.applyQuaternion(tmpQ);
+  const lsun=Math.atan2(-d.z,d.x), s=lsun-LON*Math.PI/180+(hour-12)/24*Math.PI*2;eSpin.rotation.y=s;
+  if(follow){W.ctl.target.lerp(eHold.position,Math.min(1,dt*6));if(W.ctl.goal)W.ctl.goal.target.copy(eHold.position);}
+  axisM.visible=axis;W.labels.get('north').d.hidden=!axis;
+  const nW=pin.getWorldPosition(pW).clone().sub(eHold.position).normalize(),lit=nW.dot(eHold.position.clone().negate().normalize())>0;
+  $('ro').innerHTML=`<div>${esc(T(lit?'day':'night'))}<b>${hm(hour)}</b></div><div>${esc(T('dl'))}<b>${hm(daylen(day))}</b></div>`;
+ }
+ if(mode==='sys')$('ro').innerHTML='';
+});
+$('lab').addEventListener('click',labels);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduPlay 3D · Ohm</title><link rel="icon" href="../assets/logo.svg">
+<script src="../assets/eduplay.js" data-page="ohm"></script>
+<script src="../assets/lab.js"></script>
+<link rel="stylesheet" href="../assets/lab.css">
+<script src="../assets/vendor/three.min.js"></script>
+<script src="../assets/vendor/three-addons.js"></script>
+<script src="../assets/lab3d.js"></script>
+</head>
+<body>
+<main class="lw">
+ <div class="lh"><span class="k" data-t="kick"></span><h1 data-t="title"></h1><p data-t="intro"></p></div>
+ <div class="lg">
+  <div class="stage v3d" id="stage">
+   <div class="tl"><div><button class="sb" id="sw"></button><button class="sb" id="flow" aria-pressed="true" data-t="flow"></button></div><div><button class="sb" id="zi">+</button><button class="sb" id="zo">−</button></div></div>
+   <div class="ro"><div>U<b id="rU"></b></div><div>I<b id="rI"></b></div><div>U/I<b id="rR"></b></div></div>
+   <div class="hint" data-t="hint"></div>
+  </div>
+  <aside class="side">
+   <div class="tabs"><button data-tab="exp" data-t="tExp"></button><button data-tab="data" data-t="tData"></button><button data-tab="test" data-t="tTest"></button></div>
+   <div class="tab" id="tab-exp">
+    <div class="ctl"><label><span data-t="lU"></span>: <output id="oU"></output></label><input type="range" id="U" min="0" max="12" step="0.5" value="3"></div>
+    <div class="ctl"><label data-t="lR"></label><div class="seg" id="Rs"></div></div>
+    <div class="row"><button class="b o" id="save" data-t="save"></button><span class="msg" id="msg" aria-live="polite"></span></div>
+    <div id="steps"></div>
+   </div>
+   <div class="tab" id="tab-data" hidden>
+    <div class="ctl"><label data-t="showR"></label><div class="seg" id="Rf"></div></div>
+    <canvas class="ch" id="ch"></canvas>
+    <div class="const" id="kk"></div>
+    <div class="box" id="myst" hidden><h3 data-t="mysT"></h3><p data-t="mysD" style="margin:0 0 8px"></p><div class="row"><input id="guess" type="number" inputmode="decimal" style="font:inherit;width:120px;min-height:44px;border:2px solid #E3DDFB;border-radius:12px;padding:0 10px" dir="ltr"> Ω <button class="b" id="chk" data-t="check"></button></div><p class="msg" id="gm"></p></div>
+    <table class="dt"><thead><tr><th>#</th><th>R</th><th>U (V)</th><th>I (mA)</th><th>U/I (Ω)</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+    <div class="row"><button class="b g" id="clr" data-t="clear"></button><button class="b g" onclick="Lab.print()" data-t="print"></button></div>
+   </div>
+   <div class="tab" id="tab-test" hidden><div id="quiz"></div></div>
+  </aside>
+ </div>
+ <h2 class="sec" data-t="remT"></h2>
+ <div class="learn">
+  <div><h3 data-t="c1t"></h3><p class="f">U = R × I</p><p data-t="c1"></p></div>
+  <div><h3 data-t="c2t"></h3><p data-t="c2"></p></div>
+  <div><h3 data-t="c3t"></h3><p data-t="c3"></p></div>
+  <div><h3 data-t="c4t"></h3><p class="f">P = U × I</p><p data-t="c4"></p></div>
+ </div>
+</main>
+<script>
+EP.text({
+ kick:{ar:'الثالثة إعدادي · الفيزياء والكيمياء · الكهرباء',fr:'3AC · Physique-chimie · Électricité',en:'3AC · Physics & chemistry · Electricity'},
+ title:{ar:'قانون أوم',fr:'La loi d’Ohm',en:'Ohm’s law'},
+ intro:{ar:'دارة بسيطة: مولد، قاطع، أمبيرمتر على التوالي، وموصل أومي يقيس فولطمتر التوتر بين مربطيه. غيّر التوتر ولاحظ شدة التيار.',fr:'Un circuit simple : générateur, interrupteur, ampèremètre en série et conducteur ohmique avec un voltmètre à ses bornes. Change la tension et observe l’intensité.',en:'A simple circuit: power supply, switch, an ammeter in series and a resistor with a voltmeter across it. Change the voltage and watch the current.'},
+ flow:{ar:'⚡ مسار التيار',fr:'⚡ Sens du courant',en:'⚡ Current flow'},hint:{ar:'اسحب لتدوير الطاولة · اضغط على القاطع لفتحه أو غلقه',fr:'Fais glisser pour tourner la table · touche l’interrupteur pour l’ouvrir ou le fermer',en:'Drag to turn the table · tap the switch to open or close it'},
+ on:{ar:'🔌 القاطع مغلق',fr:'🔌 Interrupteur fermé',en:'🔌 Switch closed'},off:{ar:'⭕ القاطع مفتوح',fr:'⭕ Interrupteur ouvert',en:'⭕ Switch open'},
+ tExp:{ar:'التجربة',fr:'Expérience',en:'Experiment'},tData:{ar:'المعطيات',fr:'Données',en:'Data'},tTest:{ar:'اختبار',fr:'Test',en:'Quiz'},
+ lU:{ar:'توتر المولد U',fr:'Tension du générateur U',en:'Supply voltage U'},lR:{ar:'الموصل الأومي (المقاومة R)',fr:'Conducteur ohmique (résistance R)',en:'Resistor (resistance R)'},
+ myst:{ar:'R = ؟',fr:'R = ?',en:'R = ?'},save:{ar:'📌 احفظ القياس',fr:'📌 Enregistrer la mesure',en:'📌 Save measurement'},
+ saved:{ar:'تم حفظ القياس رقم {n}',fr:'Mesure n° {n} enregistrée',en:'Measurement {n} saved'},openSw:{ar:'أغلق القاطع أولًا',fr:'Ferme d’abord l’interrupteur',en:'Close the switch first'},dup:{ar:'هذا القياس محفوظ من قبل، غيّر التوتر',fr:'Mesure déjà enregistrée, change la tension',en:'Already saved, change the voltage'},
+ hot:{ar:'⚠️ الموصل يسخن: القدرة {p} W كبيرة عليه',fr:'⚠️ Le conducteur chauffe : {p} W, c’est trop',en:'⚠️ The resistor is heating up: {p} W is too much'},
+ showR:{ar:'اعرض قياسات المقاومة:',fr:'Afficher les mesures de :',en:'Show measurements for:'},
+ kR:{ar:'ميل المستقيم = U/I ≈ <b>{r} Ω</b>. هذه هي مقاومة الموصل.',fr:'Pente de la droite = U/I ≈ <b>{r} Ω</b>. C’est la résistance du conducteur.',en:'Slope of the line = U/I ≈ <b>{r} Ω</b>. That is the resistance.'},
+ kNone:{ar:'احفظ قياسين على الأقل لهذه المقاومة لترسم المميزة U = f(I).',fr:'Enregistre au moins deux mesures pour tracer la caractéristique U = f(I).',en:'Save at least two measurements to plot U = f(I).'},
+ mysT:{ar:'🕵️ المقاومة اللغز',fr:'🕵️ La résistance mystère',en:'🕵️ The mystery resistor'},mysD:{ar:'استعمل المنحنى لتجد قيمة R، ثم اكتبها.',fr:'Utilise la courbe pour trouver R, puis écris sa valeur.',en:'Use the graph to find R, then type it.'},
+ check:{ar:'تحقّق',fr:'Vérifier',en:'Check'},gOk:{ar:'✅ صحيح! R = {r} Ω',fr:'✅ Exact ! R = {r} Ω',en:'✅ Right! R = {r} Ω'},gNo:{ar:'❌ ليس بعد. احسب U ÷ I لنقطة من المنحنى (حوّل mA إلى A).',fr:'❌ Pas encore. Calcule U ÷ I pour un point (convertis les mA en A).',en:'❌ Not yet. Work out U ÷ I for one point (convert mA to A).'},
+ clear:{ar:'🗑️ امسح الكل',fr:'🗑️ Tout effacer',en:'🗑️ Clear all'},print:{ar:'🖨️ اطبع التقرير',fr:'🖨️ Imprimer le rapport',en:'🖨️ Print report'},
+ remT:{ar:'ما يجب أن أتذكره',fr:'À retenir',en:'Remember'},
+ c1t:{ar:'قانون أوم',fr:'La loi d’Ohm',en:'Ohm’s law'},c1:{ar:'التوتر U (بالفولط V) بين مربطي موصل أومي يساوي مقاومته R (بالأوم Ω) مضروبة في شدة التيار I (بالأمبير A).',fr:'La tension U (en volts V) aux bornes d’un conducteur ohmique est égale à sa résistance R (en ohms Ω) multipliée par l’intensité I (en ampères A).',en:'The voltage U (volts, V) across a resistor equals its resistance R (ohms, Ω) times the current I (amperes, A).'},
+ c2t:{ar:'تركيب أجهزة القياس',fr:'Brancher les appareils',en:'Connecting the meters'},c2:{ar:'الأمبيرمتر يُركّب على التوالي، والفولطمتر على التوازي بين مربطي الموصل.',fr:'L’ampèremètre se branche en série, le voltmètre en dérivation aux bornes du conducteur.',en:'The ammeter goes in series; the voltmeter goes in parallel across the resistor.'},
+ c3t:{ar:'مميزة الموصل الأومي',fr:'La caractéristique',en:'The characteristic'},c3:{ar:'المنحنى U = f(I) مستقيم يمر من أصل المعلم، وميله يساوي R. انتبه: 1 mA = 0,001 A.',fr:'La courbe U = f(I) est une droite qui passe par l’origine ; sa pente vaut R. Attention : 1 mA = 0,001 A.',en:'The U = f(I) graph is a straight line through the origin; its slope is R. Careful: 1 mA = 0.001 A.'},
+ c4t:{ar:'القدرة الكهربائية',fr:'La puissance électrique',en:'Electric power'},c4:{ar:'القدرة بالواط (W). إذا كانت كبيرة على الموصل فإنه يسخن كثيرًا وقد يتلف.',fr:'La puissance s’exprime en watts (W). Trop grande, elle fait chauffer le conducteur, qui peut griller.',en:'Power is in watts (W). Too much and the resistor overheats and can burn out.'}
+});
+const STEPS=[['أغلق القاطع لكي يمر التيار.','Ferme l’interrupteur pour que le courant passe.','Close the switch so current flows.'],['ارفع التوتر U ولاحظ الأمبيرمتر.','Augmente la tension U et observe l’ampèremètre.','Raise U and watch the ammeter.'],['احفظ 4 قياسات على الأقل بنفس المقاومة.','Enregistre au moins 4 mesures avec la même résistance.','Save at least 4 measurements with the same resistor.'],['افتح «المعطيات»: هل U/I ثابت؟','Ouvre « Données » : U/I est-il constant ?','Open “Data”: is U/I constant?'],['غيّر المقاومة واحفظ قياسات جديدة.','Change de résistance et enregistre de nouvelles mesures.','Change the resistor and save new measurements.'],['اكتشف قيمة المقاومة اللغز «R = ؟».','Trouve la valeur de la résistance mystère « R = ? ».','Find the mystery resistor “R = ?”.'],['أجب عن أسئلة الاختبار.','Réponds au test.','Take the quiz.']];
+const Q=[
+ {q:['نص قانون أوم هو:','La loi d’Ohm s’écrit :','Ohm’s law is:'],o:[['U = R × I','U = R × I','U = R × I'],['U = R ÷ I','U = R ÷ I','U = R ÷ I'],['I = R × U','I = R × U','I = R × U']],ex:['التوتر يساوي المقاومة مضروبة في شدة التيار.','La tension est égale à la résistance fois l’intensité.','Voltage equals resistance times current.']},
+ {q:['وحدة المقاومة الكهربائية هي:','L’unité de la résistance est :','The unit of resistance is:'],o:[['الأوم (Ω)','l’ohm (Ω)','the ohm (Ω)'],['الفولط (V)','le volt (V)','the volt (V)'],['الواط (W)','le watt (W)','the watt (W)']],ex:['R تقاس بالأوم ورمزه Ω.','R se mesure en ohms, symbole Ω.','R is measured in ohms, symbol Ω.']},
+ {q:['R = 100 Ω و I = 0,05 A. ما قيمة U؟','R = 100 Ω et I = 0,05 A. Que vaut U ?','R = 100 Ω and I = 0.05 A. What is U?'],o:[['5 V','5 V','5 V'],['2000 V','2 000 V','2000 V'],['0,5 V','0,5 V','0.5 V']],ex:['U = 100 × 0,05 = 5 V.','U = 100 × 0,05 = 5 V.','U = 100 × 0.05 = 5 V.']},
+ {q:['U = 6 V و R = 200 Ω. ما شدة التيار؟','U = 6 V et R = 200 Ω. Quelle est l’intensité ?','U = 6 V and R = 200 Ω. What is the current?'],o:[['30 mA','30 mA','30 mA'],['1200 mA','1 200 mA','1200 mA'],['3 mA','3 mA','3 mA']],ex:['I = U ÷ R = 6 ÷ 200 = 0,03 A = 30 mA.','I = U ÷ R = 6 ÷ 200 = 0,03 A = 30 mA.','I = U ÷ R = 6 ÷ 200 = 0.03 A = 30 mA.']},
+ {q:['كيف يُركّب الأمبيرمتر؟','Comment branche-t-on l’ampèremètre ?','How is the ammeter connected?'],o:[['على التوالي','en série','in series'],['على التوازي','en dérivation','in parallel'],['لا يهم','peu importe','it doesn’t matter']],ex:['يجب أن يمر فيه نفس التيار الذي يمر في الدارة.','Il doit être traversé par le même courant que le circuit.','The same current as in the circuit must flow through it.']},
+ {q:['كيف يُركّب الفولطمتر؟','Comment branche-t-on le voltmètre ?','How is the voltmeter connected?'],o:[['على التوازي بين مربطي الموصل','en dérivation aux bornes du conducteur','in parallel across the resistor'],['على التوالي','en série','in series'],['بعد المولد فقط','juste après le générateur','only after the supply']],ex:['الفولطمتر يقيس التوتر بين نقطتين، فيُركّب على التوازي.','Le voltmètre mesure une tension entre deux points : il se branche en dérivation.','A voltmeter measures between two points, so it goes in parallel.']},
+ {q:['مميزة موصل أومي U = f(I) هي:','La caractéristique U = f(I) d’un conducteur ohmique est :','The U = f(I) graph of a resistor is:'],o:[['مستقيم يمر من الأصل','une droite passant par l’origine','a straight line through the origin'],['منحنى دائري','une courbe en cloche','a bell-shaped curve'],['خط أفقي','une droite horizontale','a horizontal line']],ex:['U وI متناسبان، والمعامل هو R.','U et I sont proportionnelles, le coefficient est R.','U and I are proportional, with R as the factor.']},
+ {q:['بنفس التوتر، نضاعف المقاومة R. ماذا يحدث لشدة التيار؟','À tension égale, on double R. Que devient l’intensité ?','Same voltage, R is doubled. What happens to the current?'],o:[['تنقص إلى النصف','elle est divisée par deux','it halves'],['تتضاعف','elle double','it doubles'],['لا تتغير','elle ne change pas','it stays the same']],ex:['I = U ÷ R: كلما كبرت R صغرت I.','I = U ÷ R : quand R augmente, I diminue.','I = U ÷ R: bigger R means smaller I.']},
+ {q:['مصباح: U = 12 V و I = 0,5 A. ما قدرته؟','Une lampe : U = 12 V et I = 0,5 A. Sa puissance ?','A lamp: U = 12 V and I = 0.5 A. Its power?'],o:[['6 W','6 W','6 W'],['24 W','24 W','24 W'],['0,04 W','0,04 W','0.04 W']],ex:['P = U × I = 12 × 0,5 = 6 W.','P = U × I = 12 × 0,5 = 6 W.','P = U × I = 12 × 0.5 = 6 W.']}
+];
+addEventListener('ep:ready',()=>{
+const $=Lab.$, T=EP.t, num=Lab.num;
+const RS=[[47,'47 Ω'],[100,'100 Ω'],[220,'220 Ω'],[470,'470 Ω'],['m',T('myst')]];
+const MYS=[68,150,330][Math.floor(Math.random()*3)];
+let U=3, Rk=100, closed=false, flow=true, rows=[], view=100, mysOk=false;
+const R=()=>Rk==='m'?MYS:+Rk, I=()=>closed?U/R():0;
+const st=Lab.steps($('steps'),STEPS); Lab.tabs();
+Lab.seg($('Rs'),RS,Rk,v=>{Rk=v==='m'?'m':+v;view=Rk;if(rows.some(r=>r.R!==rows[0].R))st.done(4);upd();});
+function filt(){const ks=[...new Set(rows.map(r=>r.k))];if(!ks.includes(view)&&ks.length)view=ks[ks.length-1];Lab.seg($('Rf'),ks.map(k=>[k,k==='m'?T('myst'):k+' Ω']),view,v=>{view=v==='m'?'m':+v;data();});}
+$('U').oninput=e=>{U=+e.target.value;if(closed&&U>=4)st.done(1);upd();};
+const sw=()=>{closed=!closed;if(closed)st.done(0);upd();};$('sw').onclick=sw;
+$('flow').onclick=()=>{flow=!flow;$('flow').setAttribute('aria-pressed',flow);};
+$('save').onclick=()=>{
+ if(!closed){$('msg').textContent=T('openSw');return;}
+ const Rv=R(),i=I()*1000;
+ if(rows.some(r=>r.k===Rk&&r.U===U)){$('msg').textContent=T('dup');return;}
+ rows.push({k:Rk,R:Rv,U,I:i});$('msg').textContent=T('saved',{n:rows.length});
+ if(rows.filter(r=>r.k===Rk).length>=4)st.done(2);if(new Set(rows.map(r=>r.k)).size>1)st.done(4);view=Rk;data();
+};
+$('clr').onclick=()=>{rows=[];data();};
+$('tb').onclick=e=>{const b=e.target.closest('[data-x]');if(b){rows.splice(+b.dataset.x,1);data();}};
+$('chk').onclick=()=>{const g=parseFloat(String($('guess').value).replace(',','.'));if(Math.abs(g-MYS)/MYS<=.1){$('gm').textContent=T('gOk',{r:MYS});st.done(5);mysOk=true;}else $('gm').textContent=T('gNo');};
+addEventListener('lab:tab',e=>{if(e.detail==='data'){data();if(rows.length>=2)st.done(3);}});
+function data(){
+ filt();
+ $('tb').innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.k==='m'?'?':r.R}</td><td>${num(r.U,1)}</td><td>${num(r.I,1)}</td><td>${num(r.I?r.U/(r.I/1000):NaN,0)}</td><td class="x"><button data-x="${i}" aria-label="x">✕</button></td></tr>`).join('');
+ const pts=rows.filter(r=>r.k===view).map(r=>[r.I,r.U]);
+ const k=Lab.chart($('ch'),{pts,xl:'I (mA)',yl:'U (V)'});
+ $('kk').innerHTML=pts.length>=2?T('kR',{r:view==='m'&&!mysOk?'?':num(k*1000,0)}):T('kNone');
+ $('myst').hidden=!(view==='m'&&pts.length>=2);
+}
+function upd(){
+ $('oU').textContent=num(U,1)+' V';$('rU').textContent=num(closed?U:0,1)+' V';$('rI').textContent=num(I()*1000,1)+' mA';
+ $('rR').textContent=closed&&U>0?(Rk==='m'&&!mysOk?'? Ω':num(U/I(),0)+' Ω'):'—';
+ $('sw').textContent=T(closed?'on':'off');$('sw').setAttribute('aria-pressed',closed);
+ const P=closed?U*U/R():0;if(P>.5)$('msg').textContent=T('hot',{p:num(P,2)});else if($('msg').textContent.startsWith('⚠️'))$('msg').textContent='';
+}
+upd();data();
+Lab.quiz($('quiz'),Q,()=>st.done(6));
+/* ---------- 3D scene: real-looking bench (three.js) ---------- */
+if(!L3.ok){$('stage').insertAdjacentHTML('beforeend','<div class="nogl" style="display:grid">'+EP.esc(EP.L(['هذا الجهاز لا يدعم العرض ثلاثي الأبعاد (WebGL).','Cet appareil ne gère pas la 3D (WebGL).','This device cannot show 3D (WebGL).']))+'</div>');return;}
+const THREE=window.THREE,V3=THREE.Vector3;
+const G=L3.viewer($('stage'),{yaw:-.45,pitch:.62,dist:11.5,target:[.4,0,.1],minDist:4,maxDist:22,shadows:true,exposure:1});
+L3.light(G,{key:2.4,hemi:.55,pos:[-3,8,6],extent:7,far:30});
+$('zi').onclick=()=>G.zoom(.85);$('zo').onclick=()=>G.zoom(1.18);
+const sc=G.scene, RB=(w,h,d,r)=>new THREE.RoundedBoxGeometry(w,h,d,4,r);
+const M={plastic:c=>L3.phys(c,{roughness:.45,clearcoat:.3}),metal:c=>L3.std(c,{metalness:1,roughness:.28}),rubber:c=>L3.phys(c,{roughness:.55,clearcoat:.15})};
+const add=(m,p,o={})=>{m.position.set(...p);if(o.rot)m.rotation.set(...o.rot);m.castShadow=o.cast!==false;m.receiveShadow=true;sc.add(m);return m;};
+// bench
+const wood=L3.wood();wood.repeat.set(2,1);add(new THREE.Mesh(RB(10.6,.3,6.8,.05),L3.std('#ffffff',{map:wood,roughness:.62})),[0,-.18,0],{cast:false});
+// power supply
+const ps=new THREE.Group();sc.add(ps);ps.position.set(-3.6,.0,-1.75);
+const psBody=new THREE.Mesh(RB(1.95,1.3,1.25,.08),M.plastic('#2c3142'));psBody.position.y=.65;psBody.castShadow=true;ps.add(psBody);
+const lcdBg=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.42),new THREE.MeshBasicMaterial({color:'#0b1a10'}));lcdBg.position.set(-.1,.86,.626);ps.add(lcdBg);
+const psLcd=L3.text('3.0 V',{w:384,h:128,color:'#7CF29B',font:'700 80px ui-monospace,Menlo,monospace',sw:1.1});psLcd.position.set(-.1,.86,.628);ps.add(psLcd);
+const knob=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.14,32),M.plastic('#d7d9e0'));knob.rotation.x=Math.PI/2;knob.position.set(.68,.86,.66);ps.add(knob);
+const notch=new THREE.Mesh(new THREE.BoxGeometry(.03,.12,.03),M.plastic('#e0312f'));notch.position.set(0,.08,.07);knob.add(notch);notch.rotation.x=-Math.PI/2;
+const post=(c,x)=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,.16,24),M.plastic(c));b.rotation.x=Math.PI/2;g.add(b);const s=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.12,12),M.metal('#c9a64a'));s.rotation.x=Math.PI/2;s.position.z=.1;g.add(s);g.position.set(x,.3,.66);ps.add(g);};
+post('#e0312f',.5);post('#1d1d22',-.5);
+// switch (knife switch)
+const swG=new THREE.Group();sc.add(swG);swG.position.set(-2.1,0,1.9);
+add(new THREE.Mesh(RB(1.05,.14,.62,.04),M.plastic('#3a3d4a')),[-2.1,.07,1.9]);
+const clip1=add(new THREE.Mesh(new THREE.BoxGeometry(.12,.2,.2),M.metal('#c7a24d')),[-2.5,.24,1.9]),clip2=add(new THREE.Mesh(new THREE.BoxGeometry(.12,.2,.2),M.metal('#c7a24d')),[-1.7,.24,1.9]);
+const lever=new THREE.Group();lever.position.set(-2.5,.27,1.9);sc.add(lever);
+const blade=new THREE.Mesh(new THREE.BoxGeometry(.86,.05,.1),M.metal('#d8dbe2'));blade.position.x=.43;blade.castShadow=true;lever.add(blade);
+const handle=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.3,16),M.plastic('#e0312f'));handle.rotation.z=Math.PI/2;handle.position.x=.95;lever.add(handle);
+[blade,handle,clip1].forEach(m=>m.userData.pick='switch');lever.userData.pick='switch';
+// wires: soft cables that follow the old circuit layout
+const Y=.07, cable=(pts,c,r=.045)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new V3(...p)),false,'catmullrom',.12),Math.max(24,pts.length*24),r,10,false),M.rubber(c));m.castShadow=true;sc.add(m);return m;};
+const red1=cable([[-3.1,.3,-1.05],[-3.1,Y,-.6],[-3.1,Y,1.9],[-2.62,.2,1.9]],'#c9302c');
+const red2=cable([[-1.58,.2,1.9],[-1.2,Y,1.9],[-.6,Y,1.95],[-.6,Y,2.2],[-.25,.25,2.2]],'#c9302c');
+const red3=cable([[.25,.25,2.2],[.6,Y,2.2],[.6,Y,1.9],[3,Y,1.9],[3,Y,1.35],[3,.36,1.05]],'#c9302c');
+const blk=cable([[3,.36,-1.05],[3,Y,-1.35],[3,Y,-2.5],[-4.1,Y,-2.5],[-4.1,Y,-1.6],[-4.1,.3,-1.05]],'#22232a');
+cable([[3,.36,1.0],[3.6,Y,1.05],[4.2,Y,1.05],[4.25,.25,.42]],'#2f55e0',.035);cable([[3,.36,-1.0],[3.6,Y,-1.05],[4.9,Y,-1.05],[4.9,Y,-.2],[4.85,.25,.42]],'#22232a',.035);
+const wires=[red1,red2,red3];
+// resistor: ceramic body, colour bands, metal leads
+const res=new THREE.Group();res.position.set(3,.36,0);sc.add(res);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,1.1,10,24),L3.phys('#e6d2a6',{roughness:.5,clearcoat:.4}));body.rotation.x=Math.PI/2;body.castShadow=true;body.userData.pick='res';res.add(body);
+const bandM=[0,1,2,3].map(()=>L3.phys('#000',{roughness:.4,clearcoat:.4}));
+[.38,.16,-.06,-.42].forEach((z,k)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.292,.292,.1,32),bandM[k]);b.rotation.x=Math.PI/2;b.position.z=z;res.add(b);});
+bandM[3].color.set('#c9a64a');bandM[3].metalness=1;bandM[3].roughness=.3;
+const lead=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,2.2,8),M.metal('#c7c9d0'));lead.rotation.x=Math.PI/2;res.add(lead);
+const heat=L3.glowSprite('#ff5a1f',2.2);heat.material.opacity=0;res.add(heat);
+// meters with LCD screens
+function meterBox(p,c,letter){const g=new THREE.Group();g.position.set(...p);sc.add(g);
+ const b=new THREE.Mesh(RB(1.55,1.15,.6,.08),M.plastic(c));b.castShadow=true;b.userData.pick='meter';g.add(b);
+ const lb=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.42),new THREE.MeshBasicMaterial({color:'#c9e7c2'}));lb.position.set(0,.2,.302);g.add(lb);
+ const lcd=L3.text('0.0',{w:384,h:128,color:'#13261b',font:'700 82px ui-monospace,Menlo,monospace',sw:1.18});lcd.position.set(0,.2,.305);g.add(lcd);
+ const t=L3.text(letter,{w:128,h:128,color:'#ffffff',font:'800 100px "Readex Pro",sans-serif',sw:.34});t.position.set(0,-.27,.305);g.add(t);
+ [-1,1].forEach(s=>{const j=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,.1,16),M.plastic(s<0?'#1d1d22':'#e0312f'));j.position.set(s*.45,-.62,.18);g.add(j);});
+ return lcd;}
+const lcdA=meterBox([0,.6,2.5],'#c8452e','A'),lcdV=meterBox([4.55,.6,.72],'#2f55e0','V');
+// moving charges (conventional current, from + to −)
+const loop=[[-3.1,Y,-1],[-3.1,Y,1.9],[-2.5,Y,1.9],[-1.7,Y,1.9],[-.6,Y,1.9],[-.6,Y,2.2],[.6,Y,2.2],[.6,Y,1.9],[3,Y,1.9],[3,Y,1.05],[3,Y,-1.05],[3,Y,-2.5],[-4.1,Y,-2.5],[-4.1,Y,-1]];
+const segs=[];let tot=0;for(let i=0;i<loop.length-1;i++){const a=new V3(...loop[i]),b=new V3(...loop[i+1]),d=a.distanceTo(b);segs.push([a,b,tot,d]);tot+=d;}
+const at=(t,o)=>{t=((t%tot)+tot)%tot;for(const g of segs)if(t<=g[2]+g[3])return o.copy(g[0]).lerp(g[1],(t-g[2])/g[3]);return o.copy(segs[0][0]);};
+const qM=new THREE.MeshBasicMaterial({color:'#ffd23f',toneMapped:false}),qs=[];for(let k=0;k<30;k++){const q=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),qM);q.visible=false;sc.add(q);qs.push(q);}
+G.label('ps',EP.L(['المولد','Générateur','Power supply']),new V3(-3.6,1.75,-1.75),{cls:''});
+G.label('rl','',new V3(3,1,0),{cls:'dark'});
+G.onPick=h=>{if(h&&h.pick.userData.pick==='switch')sw();};
+G.onHover=(h)=>{};
+let ph=0,lv=-.75;
+G.onFrame(dt=>{
+ const Rv=R(),i=I(),P=closed?U*U/Rv:0;
+ // displays
+ const sU=num(U,1)+' V',sA=num(i*1000,1),sV=num(closed?U:0,1);
+ if(psLcd.userData.s!==sU){psLcd.userData.s=sU;L3.setText(psLcd,sU,{color:'#7CF29B',font:'700 80px ui-monospace,Menlo,monospace'});}
+ if(lcdA.userData.s!==sA){lcdA.userData.s=sA;L3.setText(lcdA,sA+' mA',{color:'#13261b',font:'700 74px ui-monospace,Menlo,monospace'});}
+ if(lcdV.userData.s!==sV){lcdV.userData.s=sV;L3.setText(lcdV,sV+' V',{color:'#13261b',font:'700 74px ui-monospace,Menlo,monospace'});}
+ knob.rotation.y=-U/12*Math.PI*1.5;
+ // switch lever
+ const goal=closed?0:-.8;lv+=(goal-lv)*Math.min(1,dt*(EP.calm?30:10));lever.rotation.z=-lv;
+
+ // resistor colour code and heating
+ const bands=Rk==='m'?['#555','#555','#555']:{47:['#ffd400','#8b00ff','#000'],100:['#8b4513','#000','#8b4513'],220:['#e0312f','#e0312f','#8b4513'],470:['#ffd400','#8b00ff','#8b4513']}[Rk];
+ bands.forEach((c,k)=>bandM[k].color.set(c));
+ const hot=Math.min(1,P/1.5);body.material.emissive.set('#ff3a0a');body.material.emissiveIntensity=hot*.9;heat.material.opacity=hot*.8;
+ G.label('rl',Rk==='m'?'R = ?':'R = '+Rk+' Ω',new V3(3,1.05,0),{cls:'dark'});
+ // charges
+ const on=closed&&flow&&i>0;if(on)ph+=dt*Math.min(6,.4+i*40)*(EP.calm?.4:1);
+ qs.forEach((q,k)=>{q.visible=on;if(on){at(ph+k*tot/qs.length,q.position);q.position.y=.13;}});
+});
+});
+</script>
+</body>
+</html>

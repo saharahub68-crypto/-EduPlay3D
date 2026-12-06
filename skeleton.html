@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduPlay 3D · Squelette</title><link rel="icon" href="../assets/logo.svg">
+<script src="../assets/eduplay.js" data-page="skeleton"></script>
+<script src="../assets/lab.js"></script>
+<link rel="stylesheet" href="../assets/lab.css">
+<script src="../assets/vendor/three.min.js"></script>
+<script src="../assets/vendor/three-addons.js"></script>
+<script src="../assets/lab3d.js"></script>
+<script src="../assets/models/skeleton.js"></script>
+<style>
+.stage{background:radial-gradient(100% 90% at 50% 30%,#2c2470,#14103a 75%)}
+#sk .b{fill:#f3ead7;stroke:#cbb991;stroke-width:1.5;cursor:pointer}
+#sk .l{stroke:#f3ead7;fill:none;stroke-linecap:round;cursor:pointer}
+#sk .on.b{fill:#FFB27A;stroke:#FF7A30}#sk .on.l{stroke:#FFB27A}
+#sk .d{fill:#2a2350;pointer-events:none}
+#sk .hit{stroke:transparent;stroke-width:18;fill:none;cursor:pointer;stroke-linecap:round}
+#arm text,#sk text{font-family:"Readex Pro",system-ui,sans-serif;pointer-events:none}
+.views{position:absolute;top:10px;inset-inline-start:10px;z-index:3;display:flex;gap:6px}
+.stage{min-height:640px}#v3{position:absolute;inset:0}.stage.has3d svg.full{display:none!important}
+@media(max-width:940px){.stage{min-height:520px}}
+</style>
+</head>
+<body>
+<main class="lw">
+ <div class="lh"><span class="k" data-t="kick"></span><h1 data-t="title"></h1><p data-t="intro"></p></div>
+ <div class="lg">
+  <div class="stage v3d" id="stage">
+   <div id="v3"></div>
+   <div class="views"><button class="sb" id="vSk" aria-pressed="true" data-t="vSk"></button><button class="sb" id="vArm" aria-pressed="false" data-t="vArm"></button><button class="sb" id="lbl" aria-pressed="false" data-t="names"></button></div>
+   <svg id="sk" class="full" viewBox="-30 -10 380 690" preserveAspectRatio="xMidYMid meet" direction="ltr">
+    <g id="bones">
+     <path class="b" data-id="scapula" d="M110 148L138 152L128 200Z"/><path class="b" data-id="scapula" d="M210 148L182 152L192 200Z"/>
+     <g data-id="spine"></g>
+     <path class="b" data-id="skull" d="M160 16c-31 0-50 22-50 50 0 16 6 28 15 36v12h70v-12c9-8 15-20 15-36 0-28-19-50-50-50z"/>
+     <ellipse class="d" cx="144" cy="62" rx="10" ry="11"/><ellipse class="d" cx="176" cy="62" rx="10" ry="11"/><path class="d" d="M160 72l-6 14h12z"/>
+     <path class="b" data-id="mandible" d="M128 106q0 24 32 28q32-4 32-28l-9 2q-4 15-23 17q-19-2-23-17z"/>
+     <path class="l" data-id="clavicle" stroke-width="7" d="M154 142Q132 132 108 142M166 142Q188 132 212 142"/>
+     <rect class="b" data-id="ribs" x="153.5" y="150" width="13" height="80" rx="5"/>
+     <path class="l" data-id="ribs" stroke-width="5" id="ribs" d=""/>
+     <path class="b" data-id="pelvis" d="M160 362C140 352 116 352 110 374C106 394 126 406 146 402L160 412L174 402C194 406 214 394 210 374C204 352 180 352 160 362Z"/>
+     <ellipse class="d" cx="140" cy="390" rx="7" ry="9"/><ellipse class="d" cx="180" cy="390" rx="7" ry="9"/>
+     <path class="l" data-id="humerus" stroke-width="11" d="M106 150L94 262M214 150L226 262"/><circle class="b" data-id="humerus" cx="106" cy="148" r="9"/><circle class="b" data-id="humerus" cx="214" cy="148" r="9"/>
+     <path class="l" data-id="forearm" stroke-width="6" d="M91 270L78 372M99 270L90 374M229 270L242 372M221 270L230 374"/>
+     <g data-id="hand"><rect class="b" data-id="hand" x="72" y="376" width="24" height="18" rx="6"/><rect class="b" data-id="hand" x="224" y="376" width="24" height="18" rx="6"/>
+      <path class="l" data-id="hand" stroke-width="4" d="M75 394l-3 26M81 394l-1 30M87 394l1 30M93 394l3 26M72 380l-8 16M245 394l3 26M239 394l1 30M233 394l-1 30M227 394l-3 26M248 380l8 16"/></g>
+     <path class="l" data-id="femur" stroke-width="13" d="M144 404L134 532M176 404L186 532"/><circle class="b" data-id="femur" cx="147" cy="400" r="9"/><circle class="b" data-id="femur" cx="173" cy="400" r="9"/>
+     <circle class="b" data-id="patella" cx="134" cy="540" r="7"/><circle class="b" data-id="patella" cx="186" cy="540" r="7"/>
+     <path class="l" data-id="leg" stroke-width="10" d="M133 550L131 636M187 550L189 636"/><path class="l" data-id="leg" stroke-width="5" d="M144 553L142 632M176 553L178 632"/>
+     <path class="b" data-id="foot" d="M118 640h30l5 12h-40zM172 640h30l5 12h-40z"/>
+    </g>
+    <g id="sklab" font-size="13" font-weight="600"></g>
+   </svg>
+   <svg id="arm" class="full" viewBox="0 0 360 460" preserveAspectRatio="xMidYMid meet" direction="ltr" style="display:none">
+    <text x="180" y="28" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" id="armT"></text>
+    <path d="M86 52l48-6 6 30-46 10z" fill="#e8dcc0" opacity=".6"/>
+    <path id="tri" fill="#f2a7a0"/><path id="bic" fill="#e0525a"/>
+    <line x1="112" y1="62" x2="112" y2="236" stroke="#f3ead7" stroke-width="22" stroke-linecap="round"/>
+    <line id="fore" x1="112" y1="244" stroke="#f3ead7" stroke-width="18" stroke-linecap="round"/>
+    <circle id="handC" r="20" fill="#f3ead7"/>
+    <circle cx="112" cy="244" r="15" fill="none" stroke="#FFB27A" stroke-width="3"/>
+    <g id="tend" stroke="#fff" stroke-width="3" stroke-linecap="round"></g>
+    <text id="bT" font-size="14" font-weight="700" fill="#fff"></text><text id="tT" font-size="14" font-weight="700" fill="#fff" text-anchor="end"></text>
+    <text x="112" y="275" fill="#FFB27A" font-size="12" text-anchor="middle" id="elT"></text>
+   </svg>
+   <div class="hint" id="hint" data-t="hint"></div>
+  </div>
+  <aside class="side">
+   <div class="tabs"><button data-tab="exp" data-t="tExp"></button><button data-tab="data" data-t="tData"></button><button data-tab="test" data-t="tTest"></button></div>
+   <div class="tab" id="tab-exp">
+    <div class="ctl" id="angBox" hidden><label><span data-t="ang"></span>: <output id="oA"></output></label><input type="range" id="ang" min="0" max="145" value="0"></div>
+    <div class="box" id="mus" hidden></div>
+    <div class="info" id="info"></div>
+    <div id="steps"></div>
+   </div>
+   <div class="tab" id="tab-data" hidden>
+    <p style="margin:0" data-t="dHelp"></p>
+    <div class="pbar"><div id="fb" style="width:0"></div></div>
+    <table class="dt"><thead><tr><th data-t="cB"></th><th data-t="cR"></th></tr></thead><tbody id="tb"></tbody></table>
+    <div class="box" id="sum"></div>
+   </div>
+   <div class="tab" id="tab-test" hidden><div id="quiz"></div></div>
+  </aside>
+ </div>
+ <h2 class="sec" data-t="remT"></h2>
+ <div class="learn">
+  <div><h3 data-t="c1t"></h3><p data-t="c1"></p></div>
+  <div><h3 data-t="c2t"></h3><p data-t="c2"></p></div>
+  <div><h3 data-t="c3t"></h3><p data-t="c3"></p></div>
+  <div><h3 data-t="c4t"></h3><p data-t="c4"></p></div>
+ </div>
+ <p class="credit" data-t="credit"></p>
+</main>
+<script>
+EP.text({
+ kick:{ar:'الثالثة إعدادي · علوم الحياة والأرض · وظائف العلاقة',fr:'3AC · SVT · Fonctions de relation',en:'3AC · Life & Earth sciences · Relation functions'},
+ title:{ar:'الهيكل العظمي والحركة',fr:'Le squelette et le mouvement',en:'Skeleton and movement'},
+ intro:{ar:'العظام تسند الجسم وتحمي الأعضاء، والعضلات تحركها عبر المفاصل. المس العظام لتعرفها، ثم افتح «الذراع» لترى عضلتين متضادتين.',fr:'Les os soutiennent le corps et protègent les organes ; les muscles les font bouger grâce aux articulations. Touche les os, puis ouvre « Le bras » pour voir deux muscles antagonistes.',en:'Bones hold the body up and protect organs; muscles move them at the joints. Tap the bones, then open “The arm” to see two opposing muscles.'},
+ vSk:{ar:'🦴 الهيكل',fr:'🦴 Squelette',en:'🦴 Skeleton'},vArm:{ar:'💪 الذراع',fr:'💪 Le bras',en:'💪 The arm'},names:{ar:'🏷️ الأسماء',fr:'🏷️ Noms',en:'🏷️ Names'},
+ hint:{ar:'المس أي عظم لتعرف اسمه ودوره',fr:'Touche un os pour connaître son nom et son rôle',en:'Tap any bone to learn its name and job'},hintA:{ar:'حرّك المنزلق لثني الساعد أو بسطه',fr:'Bouge le curseur pour plier ou tendre l’avant-bras',en:'Move the slider to bend or straighten the forearm'},
+ tExp:{ar:'التجربة',fr:'Expérience',en:'Experiment'},tData:{ar:'سجلّي',fr:'Mon carnet',en:'My log'},tTest:{ar:'اختبار',fr:'Test',en:'Quiz'},
+ ang:{ar:'زاوية المرفق',fr:'Angle du coude',en:'Elbow angle'},
+ bic:{ar:'ذات الرأسين (البيسبس)',fr:'Biceps',en:'Biceps'},tri:{ar:'ذات الثلاث رؤوس (التريسبس)',fr:'Triceps',en:'Triceps'},
+ con:{ar:'متقلصة: تقصر وتنتفخ',fr:'contracté : il raccourcit et gonfle',en:'contracted: shorter and fatter'},rel:{ar:'مرتخية: تطول وترقّ',fr:'relâché : il s’allonge et s’affine',en:'relaxed: longer and thinner'},
+ flex:{ar:'ثني الساعد',fr:'Flexion de l’avant-bras',en:'Bending the forearm'},ext:{ar:'بسط الساعد',fr:'Extension de l’avant-bras',en:'Straightening the forearm'},elbow:{ar:'مفصل المرفق',fr:'articulation du coude',en:'elbow joint'},
+ dHelp:{ar:'كل عظم تلمسه يُسجَّل هنا مع دوره. جد العظام الأربعة عشر!',fr:'Chaque os touché s’inscrit ici avec son rôle. Trouve les 14 !',en:'Every bone you tap is logged here with its job. Find all 14!'},
+ cB:{ar:'العظم',fr:'Os',en:'Bone'},cR:{ar:'الدور',fr:'Rôle',en:'Job'},
+ rP:{ar:'🛡️ حماية',fr:'🛡️ protection',en:'🛡️ protection'},rS:{ar:'🏛️ دعامة',fr:'🏛️ soutien',en:'🏛️ support'},rM:{ar:'🏃 حركة',fr:'🏃 mouvement',en:'🏃 movement'},
+ sum:{ar:'وجدت {n} من 14 عظمًا: {p} للحماية، {s} للدعامة، {m} للحركة (العظم الواحد قد يقوم بأكثر من دور).',fr:'Tu as trouvé {n} os sur 14 : {p} protègent, {s} soutiennent, {m} servent au mouvement (un os peut avoir plusieurs rôles).',en:'You found {n} of 14 bones: {p} protect, {s} support, {m} move (one bone can have several jobs).'},
+ remT:{ar:'ما يجب أن أتذكره',fr:'À retenir',en:'Remember'},
+ c1t:{ar:'ثلاثة أدوار',fr:'Trois rôles',en:'Three jobs'},c1:{ar:'الهيكل العظمي يدعم الجسم، ويحمي الأعضاء الهشة، ويسمح بالحركة مع العضلات. عند الراشد 206 عظام.',fr:'Le squelette soutient le corps, protège les organes fragiles et permet le mouvement avec les muscles. Un adulte a 206 os.',en:'The skeleton supports the body, protects delicate organs and allows movement with the muscles. An adult has 206 bones.'},
+ c2t:{ar:'المفاصل',fr:'Les articulations',en:'Joints'},c2:{ar:'المفصل مكان التقاء عظمين. متحرك (المرفق، الركبة)، أو شبه متحرك (الفقرات)، أو ثابت (عظام الجمجمة). الأربطة تشد العظام إلى بعضها.',fr:'Une articulation relie deux os : mobile (coude, genou), semi-mobile (vertèbres) ou fixe (crâne). Les ligaments maintiennent les os ensemble.',en:'A joint is where two bones meet: movable (elbow, knee), slightly movable (vertebrae) or fixed (skull). Ligaments hold the bones together.'},
+ c3t:{ar:'العضلات المتضادة',fr:'Muscles antagonistes',en:'Opposing muscles'},c3:{ar:'عند ثني الساعد تتقلص البيسبس وترتخي التريسبس، وعند بسطه يحدث العكس. العضلة تشد ولا تدفع.',fr:'Pour plier l’avant-bras le biceps se contracte et le triceps se relâche ; pour le tendre c’est l’inverse. Un muscle tire, il ne pousse jamais.',en:'To bend the forearm the biceps contracts and the triceps relaxes; to straighten it, the reverse. A muscle pulls, it never pushes.'},
+ c4t:{ar:'الأوتار',fr:'Les tendons',en:'Tendons'},c4:{ar:'الوتر يربط العضلة بالعظم. عندما تتقلص العضلة يجر الوتر العظم فيتحرك حول المفصل.',fr:'Le tendon attache le muscle à l’os. Quand le muscle se contracte, le tendon tire l’os qui tourne autour de l’articulation.',en:'A tendon ties a muscle to a bone. When the muscle contracts, the tendon pulls the bone round the joint.'}
+});
+EP.text({
+ hint3:{ar:'اسحب لتدوير الهيكل · قرّب بإصبعين أو بالعجلة · المس أي عظم',fr:'Glisse pour tourner le squelette · zoome avec deux doigts ou la molette · touche un os',en:'Drag to turn the skeleton · zoom with two fingers or the wheel · tap any bone'},
+ hintA3:{ar:'حرّك المنزلق لثني الساعد، واسحب لترى الذراع من كل الجهات',fr:'Bouge le curseur pour plier l’avant-bras ; glisse pour voir le bras sous tous les angles',en:'Move the slider to bend the forearm; drag to see the arm from every side'},
+ credit:{ar:'نموذج ثلاثي الأبعاد حقيقي من قاعدة BodyParts3D ‏© The Database Center for Life Science (رخصة CC BY 4.0)، مبسّط للمتصفح. بعض الفقرات والقص والغضاريف الضلعية أعيد بناؤها تقريبيًا لأنها غير متوفرة في البيانات المفتوحة.',fr:'Modèle 3D réel issu de BodyParts3D © The Database Center for Life Science (licence CC BY 4.0), simplifié pour le navigateur. Quelques vertèbres, le sternum et les cartilages costaux ont été reconstitués car absents des données ouvertes.',en:'Real 3D model from BodyParts3D © The Database Center for Life Science (CC BY 4.0 licence), simplified for the browser. A few vertebrae, the breastbone and the rib cartilages were rebuilt because they are missing from the open data.'}
+});
+const B={
+ skull:{n:['الجمجمة','Le crâne','Skull'],r:'P',f:['صندوق عظمي يحمي الدماغ. عظامه ملتحمة بمفاصل ثابتة.','Une boîte osseuse qui protège le cerveau ; ses os sont soudés par des articulations fixes.','A bony box protecting the brain; its bones are joined by fixed joints.'],x:160,y:44},
+ mandible:{n:['الفك السفلي','La mandibule','Lower jaw (mandible)'],r:'M',f:['العظم الوحيد المتحرك في الرأس: يسمح بالمضغ والكلام.','Le seul os mobile de la tête : il permet de mâcher et de parler.','The only movable bone in the head: for chewing and talking.'],x:232,y:126},
+ spine:{n:['العمود الفقري','La colonne vertébrale','Spine'],r:'SP',f:['33 فقرة تقريبًا تسند الجسم وتحمي النخاع الشوكي. مفاصلها شبه متحركة.','Environ 33 vertèbres qui soutiennent le corps et protègent la moelle épinière ; articulations semi-mobiles.','About 33 vertebrae that hold the body up and protect the spinal cord; slightly movable joints.'],x:160,y:292},
+ ribs:{n:['القفص الصدري','La cage thoracique','Rib cage'],r:'P',f:['12 زوجًا من الأضلاع وعظم القص تحمي القلب والرئتين.','12 paires de côtes et le sternum protègent le cœur et les poumons.','12 pairs of ribs and the breastbone protect the heart and lungs.'],x:258,y:212},
+ clavicle:{n:['الترقوة','La clavicule','Collarbone (clavicle)'],r:'S',f:['تربط الكتف بالقفص الصدري، ويمكن لمسها تحت العنق.','Elle relie l’épaule à la cage thoracique ; on la sent sous le cou.','Links the shoulder to the rib cage; you can feel it under your neck.'],x:66,y:134},
+ scapula:{n:['اللوح (عظم الكتف)','L’omoplate','Shoulder blade (scapula)'],r:'M',f:['عظم مسطح في الظهر تتصل به عضلات كثيرة تحرك الذراع.','Un os plat du dos où s’attachent beaucoup de muscles du bras.','A flat back bone where many arm muscles are attached.'],x:258,y:176},
+ humerus:{n:['العضد','L’humérus','Upper-arm bone (humerus)'],r:'M',f:['عظم الذراع العلوي، بين الكتف والمرفق.','L’os du bras, entre l’épaule et le coude.','The upper-arm bone, between shoulder and elbow.'],x:52,y:206},
+ forearm:{n:['الكعبرة والزند','Le radius et le cubitus','Radius and ulna'],r:'M',f:['عظما الساعد، يسمحان بتدوير اليد.','Les deux os de l’avant-bras ; ils permettent de tourner la main.','The two forearm bones; they let you turn your hand.'],x:34,y:322},
+ hand:{n:['عظام اليد','Les os de la main','Hand bones'],r:'M',f:['27 عظمًا صغيرًا تقريبًا، لذلك اليد دقيقة الحركة.','Environ 27 petits os : la main est très précise.','About 27 small bones, which makes the hand very precise.'],x:50,y:440},
+ pelvis:{n:['الحوض','Le bassin','Pelvis'],r:'SP',f:['يحمل وزن الجزء العلوي من الجسم ويحمي بعض الأعضاء في البطن.','Il porte le poids du haut du corps et protège certains organes du ventre.','Carries the weight of the upper body and protects some belly organs.'],x:160,y:384},
+ femur:{n:['عظم الفخذ','Le fémur','Thigh bone (femur)'],r:'SM',f:['أطول وأقوى عظم في الجسم.','L’os le plus long et le plus solide du corps.','The longest and strongest bone in the body.'],x:92,y:470},
+ patella:{n:['الرضفة','La rotule','Kneecap (patella)'],r:'P',f:['عظم صغير يحمي مفصل الركبة من الأمام.','Un petit os qui protège l’avant du genou.','A small bone protecting the front of the knee.'],x:92,y:544},
+ leg:{n:['الظنبوب والشظية','Le tibia et le péroné','Tibia and fibula'],r:'SM',f:['عظما الساق بين الركبة والكاحل. الظنبوب هو الأغلظ.','Les deux os de la jambe, du genou à la cheville ; le tibia est le plus gros.','The two lower-leg bones, knee to ankle; the tibia is the thicker one.'],x:82,y:598},
+ foot:{n:['عظام القدم','Les os du pied','Foot bones'],r:'S',f:['26 عظمًا تقريبًا تحمل وزن الجسم كله.','Environ 26 os qui portent tout le poids du corps.','About 26 bones that carry the whole body’s weight.'],x:222,y:668}
+};
+const STEPS=[['المس الجمجمة: ماذا تحمي؟','Touche le crâne : que protège-t-il ?','Tap the skull: what does it protect?'],['جد أطول عظم في الجسم.','Trouve l’os le plus long du corps.','Find the longest bone in the body.'],['جد العظام التي تحمي القلب والرئتين.','Trouve les os qui protègent le cœur et les poumons.','Find the bones that protect the heart and lungs.'],['افتح «الذراع» واثنِ الساعد: أي عضلة تتقلص؟','Ouvre « Le bras » et plie l’avant-bras : quel muscle se contracte ?','Open “The arm” and bend it: which muscle contracts?'],['ابسط الساعد من جديد: أي عضلة تتقلص الآن؟','Tends à nouveau le bras : quel muscle se contracte maintenant ?','Straighten it again: which muscle contracts now?'],['أجب عن أسئلة الاختبار.','Réponds au test.','Take the quiz.']];
+const Q=[
+ {q:['أي عظم يحمي الدماغ؟','Quel os protège le cerveau ?','Which bone protects the brain?'],o:[['الجمجمة','le crâne','the skull'],['الحوض','le bassin','the pelvis'],['الترقوة','la clavicule','the collarbone']],ex:['الجمجمة صندوق عظمي حول الدماغ.','Le crâne est une boîte osseuse autour du cerveau.','The skull is a bony box around the brain.']},
+ {q:['أطول عظم في الجسم:','L’os le plus long du corps :','The longest bone in the body:'],o:[['عظم الفخذ','le fémur','the femur'],['العضد','l’humérus','the humerus'],['الظنبوب','le tibia','the tibia']],ex:['عظم الفخذ أطول وأقوى عظم.','Le fémur est le plus long et le plus solide.','The femur is the longest and strongest.']},
+ {q:['القفص الصدري يحمي:','La cage thoracique protège :','The rib cage protects:'],o:[['القلب والرئتين','le cœur et les poumons','the heart and lungs'],['الدماغ','le cerveau','the brain'],['المعدة فقط','l’estomac seulement','only the stomach']],ex:['الأضلاع والقص تحيط بالقلب والرئتين.','Côtes et sternum entourent le cœur et les poumons.','Ribs and breastbone surround the heart and lungs.']},
+ {q:['لثني الساعد:','Pour plier l’avant-bras :','To bend the forearm:'],o:[['تتقلص البيسبس وترتخي التريسبس','le biceps se contracte, le triceps se relâche','the biceps contracts, the triceps relaxes'],['تتقلص التريسبس وترتخي البيسبس','le triceps se contracte, le biceps se relâche','the triceps contracts, the biceps relaxes'],['تتقلص العضلتان معًا','les deux se contractent','both contract']],ex:['البيسبس أمام العضد، تجر الساعد نحو الأعلى.','Le biceps, devant l’humérus, tire l’avant-bras vers le haut.','The biceps, in front of the humerus, pulls the forearm up.']},
+ {q:['ما الذي يربط العضلة بالعظم؟','Qu’est-ce qui relie le muscle à l’os ?','What joins a muscle to a bone?'],o:[['الوتر','le tendon','a tendon'],['الرباط','le ligament','a ligament'],['العصب','le nerf','a nerve']],ex:['الوتر يربط العضلة بالعظم، والرباط يربط عظمًا بعظم.','Le tendon relie muscle et os ; le ligament relie deux os.','A tendon joins muscle to bone; a ligament joins bone to bone.']},
+ {q:['عندما تتقلص العضلة فإنها:','Quand un muscle se contracte, il :','When a muscle contracts it:'],o:[['تقصر وتنتفخ','raccourcit et gonfle','gets shorter and fatter'],['تطول وترقّ','s’allonge et s’affine','gets longer and thinner'],['لا يتغير شكلها','ne change pas','does not change']],ex:['التقلص يجعل العضلة أقصر فتجر العظم.','La contraction raccourcit le muscle qui tire l’os.','Contraction shortens the muscle so it pulls the bone.']},
+ {q:['مفاصل عظام الجمجمة:','Les articulations du crâne sont :','The joints between skull bones are:'],o:[['ثابتة','fixes','fixed'],['متحركة','mobiles','movable'],['شبه متحركة','semi-mobiles','slightly movable']],ex:['عظام الجمجمة ملتحمة لا تتحرك.','Les os du crâne sont soudés.','Skull bones are fused together.']},
+ {q:['كم عظمًا عند الإنسان الراشد تقريبًا؟','Combien d’os a un adulte ?','How many bones does an adult have?'],o:[['206','206','206'],['50','50','50'],['1000','1 000','1,000']],ex:['حوالي 206 عظام.','Environ 206 os.','About 206 bones.']}
+];
+addEventListener('ep:ready',()=>{
+const $=Lab.$, T=EP.t, L=EP.L, esc=EP.esc;
+let view='sk', names=false, sel=null, ang=0, maxA=0; const found=new Set();
+const st=Lab.steps($('steps'),STEPS); Lab.tabs();
+// spine and ribs
+$('bones').querySelector('[data-id=spine]').innerHTML=Array.from({length:18},(_,i)=>`<rect class="b" data-id="spine" x="153" y="${134+i*13}" width="14" height="10" rx="3"/>`).join('');
+let rd='';for(let k=0;k<7;k++){const y=158+k*14;rd+=`M153 ${y}C118 ${y-4} 100 ${y+22} ${128+k} ${y+30}M167 ${y}C202 ${y-4} 220 ${y+22} ${192-k} ${y+30}`;}$('ribs').setAttribute('d',rd);
+// fat invisible hit areas for thin bones
+document.querySelectorAll('#bones path.l').forEach(p=>{const h=p.cloneNode();h.setAttribute('class','hit');h.removeAttribute('id');p.after(h);});
+const RT={P:'rP',S:'rS',M:'rM'};
+function info(){const b=B[sel],el=$('info');
+ if(!b){el.innerHTML=`<b class="n">${esc(L(['اختر عظمًا','Choisis un os','Pick a bone']))}</b><p style="margin:4px 0 0">${esc(T('hint'))}</p>`;return;}
+ el.style.setProperty('--c','#FF7A30');el.innerHTML=`<b class="n">${esc(L(b.n))}</b><p style="margin:4px 0 6px">${esc(L(b.f))}</p><div class="row">${b.r.split('').map(r=>`<span class="k" style="background:#F3F0FF;border-radius:999px;padding:2px 10px;font-size:13px">${esc(T(RT[r]))}</span>`).join('')}</div>`;
+ EP.say(L(b.n)+'. '+L(b.f));}
+function log(){const n=found.size;$('fb').style.width=(n/14*100)+'%';
+ $('tb').innerHTML=[...found].map(k=>`<tr><td>${esc(L(B[k].n))}</td><td>${B[k].r.split('').map(r=>esc(T(RT[r]))).join(' · ')}</td></tr>`).join('');
+ const c=r=>[...found].filter(k=>B[k].r.includes(r)).length;$('sum').textContent=T('sum',{n,p:c('P'),s:c('S'),m:c('M')});}
+function choose(id){sel=id;found.add(id);document.querySelectorAll('#bones .on').forEach(e=>e.classList.remove('on'));document.querySelectorAll(`#bones [data-id="${id}"]`).forEach(e=>e.classList.add('on'));
+ if(S3)S3.select(id);if(id==='skull')st.done(0);if(id==='femur')st.done(1);if(id==='ribs')st.done(2);info();log();}
+$('sk').addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g)choose(g.dataset.id);});
+function labels(){if(S3)S3.labels();$('sklab').innerHTML=names?Object.entries(B).map(([k,b])=>`<text x="${b.x}" y="${b.y}" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="#14103a" stroke-width="4">${esc(L(b.n).split(' (')[0])}</text>`).join(''):'';}
+$('lbl').onclick=()=>{names=!names;$('lbl').setAttribute('aria-pressed',names);labels();};
+function setView(v){view=v;$('vSk').setAttribute('aria-pressed',v==='sk');$('vArm').setAttribute('aria-pressed',v==='arm');$('sk').style.display=v==='sk'?'':'none';$('arm').style.display=v==='arm'?'':'none';$('lbl').hidden=v!=='sk';$('angBox').hidden=v!=='arm';$('mus').hidden=v!=='arm';$('info').hidden=v==='arm';$('hint').textContent=T(S3?(v==='sk'?'hint3':'hintA3'):(v==='sk'?'hint':'hintA'));if(S3)S3.view(v);arm();}
+$('vSk').onclick=()=>setView('sk');$('vArm').onclick=()=>setView('arm');
+// arm
+const E=[112,244],LEN=170;
+function spindle(a,b,w,side){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d),p=[-d[1]/l*side,d[0]/l*side];
+ return `M${a[0]} ${a[1]}Q${m[0]+p[0]*w*1.15} ${m[1]+p[1]*w*1.15} ${b[0]} ${b[1]}Q${m[0]-p[0]*w*.45} ${m[1]-p[1]*w*.45} ${a[0]} ${a[1]}Z`;}
+function mix(c1,c2,k){const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const a=h(c1),b=h(c2);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('');}
+function arm(){
+ const th=ang*Math.PI/180,u=[Math.sin(th),Math.cos(th)],n=[Math.cos(th),-Math.sin(th)],k=ang/145;
+ const H=[E[0]+LEN*u[0],E[1]+LEN*u[1]];$('fore').setAttribute('x2',H[0]);$('fore').setAttribute('y2',H[1]);$('handC').setAttribute('cx',H[0]+12*u[0]);$('handC').setAttribute('cy',H[1]+12*u[1]);
+ const bo=[124,72],bi=[E[0]+42*u[0]+11*n[0],E[1]+42*u[1]+11*n[1]];
+ const to=[98,74],ti=[E[0]-12*u[0]-13*n[0],E[1]-12*u[1]-13*n[1]];
+ $('bic').setAttribute('d',spindle(bo,bi,10+26*k,-1));$('bic').setAttribute('fill',mix('#f2a7a0','#d92d3a',k));
+ $('tri').setAttribute('d',spindle(to,ti,34-22*k,1));$('tri').setAttribute('fill',mix('#d92d3a','#f2a7a0',k));
+ $('tend').innerHTML=`<line x1="${bi[0]}" y1="${bi[1]}" x2="${E[0]+34*u[0]+8*n[0]}" y2="${E[1]+34*u[1]+8*n[1]}"/><line x1="${ti[0]}" y1="${ti[1]}" x2="${E[0]-4*u[0]-10*n[0]}" y2="${E[1]-4*u[1]-10*n[1]}"/>`;
+ const bm=[(bo[0]+bi[0])/2+28,(bo[1]+bi[1])/2],tm=[(to[0]+ti[0])/2-30,(to[1]+ti[1])/2];
+ $('bT').setAttribute('x',Math.min(300,bm[0]+10*k));$('bT').setAttribute('y',bm[1]);$('bT').textContent=T('bic');$('tT').setAttribute('x',tm[0]);$('tT').setAttribute('y',tm[1]);$('tT').textContent=T('tri');
+ $('elT').textContent=T('elbow');$('elT').setAttribute('x',E[0]-40);
+ const bending=ang>=60;$('armT').textContent=T(bending?'flex':'ext');
+ $('oA').textContent=(180-ang)+'°';if(S3)S3.arm(ang);
+ $('mus').innerHTML=`<b style="color:${bending?'#d92d3a':'#1B1550'}">${esc(T('bic'))}</b>: ${esc(T(bending?'con':'rel'))}<br><b style="color:${bending?'#1B1550':'#d92d3a'}">${esc(T('tri'))}</b>: ${esc(T(bending?'rel':'con'))}`;
+}
+$('ang').oninput=e=>{ang=+e.target.value;maxA=Math.max(maxA,ang);if(ang>=100)st.done(3);if(maxA>=100&&ang<=20)st.done(4);arm();};
+/* ---------- real 3D skeleton ---------- */
+function skel3d(){
+ const THREE=window.THREE,V3=THREE.Vector3;
+ const V=L3.viewer($('v3'),{yaw:.5,pitch:.08,dist:3,minDist:.25,maxDist:8,shadows:true,auto:.18,exposure:1.05});
+ if(V.fail)return null;
+ L3.light(V,{key:2.3,hemi:.6,pos:[1.6,3.4,2.4],extent:1.4,far:9});
+ const rim=new THREE.DirectionalLight('#b7c3ff',1.1);rim.position.set(-2,1.5,-2.5);V.scene.add(rim);
+ const S=.001, root=new THREE.Group();root.scale.setScalar(S);V.scene.add(root);
+ const KEY=n=>{n=n.toLowerCase();
+  if(/costal cartilage|sternum|\brib\b/.test(n))return 'ribs';
+  if(/vertebra|atlas|axis|sacrum|disk/.test(n))return 'spine';
+  if(/mandible/.test(n))return 'mandible';
+  if(/frontal|parietal|occipital|temporal|sphenoid|ethmoid|nasal|zygomatic|maxilla|lacrimal|palatine|vomer/.test(n))return 'skull';
+  if(/clavicle/.test(n))return 'clavicle';if(/scapula/.test(n))return 'scapula';if(/humerus/.test(n))return 'humerus';
+  if(/radius|ulna/.test(n))return 'forearm';
+  if(/finger|thumb|metacarpal|scaphoid|lunate|triquetral|pisiform|trapezium|trapezoid|capitate|hamate/.test(n))return 'hand';
+  if(/hip bone/.test(n))return 'pelvis';if(/femur/.test(n))return 'femur';if(/patella/.test(n))return 'patella';
+  if(/tibia|fibula/.test(n))return 'leg';
+  if(/toe|metatarsal|calcaneus|talus|navicular|cuboid|cuneiform|sesamoid/.test(n))return 'foot';
+  return null;};
+ const boneM=()=>new THREE.MeshPhysicalMaterial({color:'#efe4cc',roughness:.58,metalness:0,clearcoat:.25,clearcoatRoughness:.5,sheen:.3,sheenColor:new THREE.Color('#fff4dd')});
+ const cartM=()=>new THREE.MeshPhysicalMaterial({color:'#d4e2ec',roughness:.35,clearcoat:.6,transmission:0,transparent:false});
+ const all=[],byK={},muscles=[];
+ for(const {p,g} of L3.model('skeleton')){
+  if(p.k==='biceps'||p.k==='triceps'){const m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:'#c64550',roughness:.45,clearcoat:.5,clearcoatRoughness:.3}));m.userData={kind:p.k,orig:g.attributes.position.array.slice(),name:p.n};m.visible=false;root.add(m);muscles.push(m);continue;}
+  const k=KEY(p.n);const m=new THREE.Mesh(g,(p.k==='disk'||p.k==='cartilage')?cartM():boneM());m.castShadow=true;m.receiveShadow=true;
+  m.userData={pick:k,name:p.n,right:/\bright\b/.test(p.n),left:/\bleft\b/.test(p.n)};root.add(m);all.push(m);if(k)(byK[k]=byK[k]||[]).push(m);}
+ root.updateMatrixWorld(true);
+ const box=new THREE.Box3().setFromObject(root);L3.floor(V,6,box.min.y,.32);
+ // label anchors
+ const cOf=ms=>{const b=new THREE.Box3();ms.forEach(m=>b.expandByObject(m));return b.getCenter(new V3());};
+ const pickSide=(k,side)=>(byK[k]||[]).filter(m=>side?m.userData[side]:true);
+ const AN={skull:()=>{const b=new THREE.Box3();byK.skull.forEach(m=>b.expandByObject(m));const c=b.getCenter(new V3());c.y=b.max.y-.02;return c;},
+  mandible:()=>cOf(byK.mandible),spine:()=>cOf((byK.spine||[]).filter(m=>/lumbar/.test(m.userData.name))),ribs:()=>cOf(pickSide('ribs','left')),
+  clavicle:()=>cOf(pickSide('clavicle','right')),scapula:()=>cOf(pickSide('scapula','left')),humerus:()=>cOf(pickSide('humerus','right')),
+  forearm:()=>cOf(pickSide('forearm','right')),hand:()=>cOf(pickSide('hand','left')),pelvis:()=>cOf(byK.pelvis),femur:()=>cOf(pickSide('femur','right')),
+  patella:()=>cOf(pickSide('patella','left')),leg:()=>cOf(pickSide('leg','right')),foot:()=>cOf(pickSide('foot','left'))};
+ const anc={};for(const k in AN)anc[k]=AN[k]();
+ // ---- arm rig (right arm): forearm + hand turn about the real elbow axis; biceps and triceps deform ----
+ const hum=byK.humerus.find(m=>m.userData.right), hp=hum.geometry.attributes.position, hb=hum.geometry.boundingBox;
+ const low=[];for(let i=0;i<hp.count;i++){const y=hp.getY(i);if(y<hb.min.y+28)low.push(new V3(hp.getX(i),y,hp.getZ(i)));}
+ let mn=low[0],mx=low[0];for(const v of low){if(v.x<mn.x)mn=v;if(v.x>mx.x)mx=v;}
+ const EL=mn.clone().add(mx).multiplyScalar(.5);EL.y=hb.min.y+12;EL.z+=2;const AX=mx.clone().sub(mn).setY(0).normalize();
+ const fore=new THREE.Group();fore.position.copy(EL);root.add(fore);
+ const moving=all.filter(m=>m.userData.right&&(m.userData.pick==='forearm'||m.userData.pick==='hand'));
+ moving.forEach(m=>{root.remove(m);m.position.sub(EL);fore.add(m);});
+ const q=new THREE.Quaternion(), tmp=new V3();
+ const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+ muscles.forEach(m=>{const a=m.userData.orig;let top=-1e9,bot=1e9;for(let i=1;i<a.length;i+=3){top=Math.max(top,a[i]);bot=Math.min(bot,a[i]);}m.userData.top=top;m.userData.bot=bot;});
+ let armK=-1;
+ function rig(ang){const th=-ang*Math.PI/180,k=ang/145;q.setFromAxisAngle(AX,th);fore.quaternion.copy(q);
+  for(const m of muscles){const a=m.userData.orig,p=m.geometry.attributes.position.array,bic=m.userData.kind==='biceps',top=m.userData.top;
+   let cx=0,cz=0,n=0;for(let i=0;i<a.length;i+=3){cx+=a[i];cz+=a[i+2];n++;}cx/=n;cz/=n;
+   for(let i=0;i<a.length;i+=3){const y=a[i+1],t=(top-y)/(top-EL.y);
+    const bul=bic?1+.55*k*Math.sin(Math.PI*Math.min(1,t)):1-.18*k*Math.sin(Math.PI*Math.min(1,t));
+    tmp.set(cx+(a[i]-cx)*bul,y,cz+(a[i+2]-cz)*bul);
+    const w=smooth(EL.y+(bic?60:25),EL.y-(bic?18:6),y);
+    if(w>0){const qq=new THREE.Quaternion().setFromAxisAngle(AX,th*w);tmp.sub(EL).applyQuaternion(qq).add(EL);}
+    p[i]=tmp.x;p[i+1]=tmp.y;p[i+2]=tmp.z;}
+   m.geometry.attributes.position.needsUpdate=true;m.geometry.computeVertexNormals();
+   const on=bic?k:1-k;m.material.color.set(on>.5?'#c22c3a':'#e7949a');m.material.emissive.set(on>.5?'#5a0a12':'#000');}
+ }
+ rig(0);
+ const elbowW=()=>root.localToWorld(EL.clone());
+ // ---- selection, labels, views ----
+ function select(id){for(const k in byK)for(const m of byK[k]){const on=k===id;m.material.emissive.set(on?'#ff7a30':'#000000');m.material.emissiveIntensity=on?.35:0;}labels();}
+ let mode='sk';
+ function labels(){
+  for(const k in anc)V.label(k,L(B[k].n).split(' (')[0],anc[k],{hidden:!(names&&mode==='sk'),cls:k===sel?'hot':'',onClick:()=>choose(k)});
+  const k=ang/145,bm=muscles.filter(m=>m.userData.kind==='biceps'),tm=muscles.filter(m=>m.userData.kind==='triceps');
+  const ctr=ms=>()=>{const b=new THREE.Box3();ms.forEach(m=>{m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox);});return root.localToWorld(b.getCenter(new V3()));};
+  V.label('bic',T('bic'),ctr(bm),{hidden:mode!=='arm',cls:k>=.41?'hot':''});V.label('tri',T('tri'),ctr(tm),{hidden:mode!=='arm',cls:k<.41?'hot':'dark'});
+  V.label('elb',T('elbow'),elbowW,{hidden:mode!=='arm',cls:'dark'});}
+ function setGhost(on){for(const m of all){const keep=m.userData.right&&['humerus','forearm','hand','scapula','clavicle'].includes(m.userData.pick);const g=on&&!keep;m.material.transparent=g;m.material.opacity=g?.13:1;m.material.depthWrite=!g;m.castShadow=!g;m.material.needsUpdate=true;}}
+ const skView=()=>V.fit(root,1.12,{yaw:.5,pitch:.05});
+ skView();
+ return {
+  select,labels,
+  view(v){mode=v;muscles.forEach(m=>m.visible=v==='arm');setGhost(v==='arm');V.ctl.auto=v==='sk'?.18:0;
+   if(v==='arm'){const c=root.localToWorld(EL.clone().add(new V3(0,40,40)));V.fly({target:c,dist:.95,yaw:-1.25,pitch:.1});}else skView();labels();},
+  arm(a){rig(a);labels();}
+ };
+}
+
+const S3=L3.ok&&window.EPM&&EPM.skeleton?skel3d():null;if(S3)$('stage').classList.add('has3d');else $('stage').classList.remove('v3d');
+setView('sk');info();log();
+Lab.quiz($('quiz'),Q,()=>st.done(5));
+});
+</script>
+</body>
+</html>
